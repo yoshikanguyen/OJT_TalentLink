@@ -12,8 +12,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.talentlink.talentlink.dto.ProfileUpdateForm;
 import org.talentlink.talentlink.entity.User;
-import org.talentlink.talentlink.service.ProfileService;
 import org.talentlink.talentlink.service.EducationService;
+import org.talentlink.talentlink.service.ProfileService;
+import org.talentlink.talentlink.service.StudentSkillService;
 
 import java.security.Principal;
 
@@ -23,10 +24,14 @@ public class ProfileController {
 
     private final ProfileService profileService;
     private final EducationService educationService;
+    private final StudentSkillService studentSkillService;
 
-    public ProfileController(ProfileService profileService, EducationService educationService) {
+    public ProfileController(ProfileService profileService,
+                             EducationService educationService,
+                             StudentSkillService studentSkillService) {
         this.profileService = profileService;
         this.educationService = educationService;
+        this.studentSkillService = studentSkillService;
     }
 
     @GetMapping
@@ -34,6 +39,7 @@ public class ProfileController {
         User currentUser = profileService.getCurrentUserByEmail(principal.getName());
         model.addAttribute("userEmail", currentUser.getEmail());
         model.addAttribute("educations", educationService.getEducationsForUser(principal.getName()));
+        populateSkillAttributes(currentUser, model);
         if (!model.containsAttribute("profileForm")) {
             model.addAttribute("profileForm", profileService.getProfileForm(principal.getName()));
         }
@@ -46,8 +52,7 @@ public class ProfileController {
             BindingResult bindingResult,
             Principal principal,
             Model model,
-            RedirectAttributes redirectAttributes
-    ) {
+            RedirectAttributes redirectAttributes) {
         if (bindingResult.hasFieldErrors("dateOfBirth")) {
             FieldError dobError = bindingResult.getFieldError("dateOfBirth");
             if (dobError != null && "typeMismatch".equals(dobError.getCode())) {
@@ -59,11 +64,19 @@ public class ProfileController {
         model.addAttribute("userEmail", currentUser.getEmail());
 
         if (bindingResult.hasErrors()) {
+            model.addAttribute("educations", educationService.getEducationsForUser(principal.getName()));
+            populateSkillAttributes(currentUser, model);
             return "me/profile";
         }
 
         profileService.updateProfile(principal.getName(), form);
         redirectAttributes.addFlashAttribute("successMessage", "Cập nhật hồ sơ thành công.");
         return "redirect:/me/profile";
+    }
+
+    private void populateSkillAttributes(User currentUser, Model model) {
+        Long studentProfileId = currentUser.getId();
+        model.addAttribute("groupedSkills", studentSkillService.findGroupedByCategory(studentProfileId));
+        model.addAttribute("levelDescriptions", StudentSkillService.LEVEL_DESCRIPTIONS);
     }
 }
