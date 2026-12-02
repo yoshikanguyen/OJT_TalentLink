@@ -2,6 +2,7 @@ package org.talentlink.talentlink.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.talentlink.talentlink.dto.ProfileUpdateForm;
 import org.talentlink.talentlink.entity.StudentProfile;
 import org.talentlink.talentlink.entity.User;
@@ -13,11 +14,14 @@ public class ProfileService {
 
     private final UserRepository userRepository;
     private final StudentProfileRepository studentProfileRepository;
+    private final AvatarStorageService avatarStorageService;
 
     public ProfileService(UserRepository userRepository,
-                          StudentProfileRepository studentProfileRepository) {
+                          StudentProfileRepository studentProfileRepository,
+                          AvatarStorageService avatarStorageService) {
         this.userRepository = userRepository;
         this.studentProfileRepository = studentProfileRepository;
+        this.avatarStorageService = avatarStorageService;
     }
 
     @Transactional(readOnly = true)
@@ -34,21 +38,41 @@ public class ProfileService {
         User user = getCurrentUserByEmail(email);
         ProfileUpdateForm form = new ProfileUpdateForm();
         form.setFullName(user.getFullName());
+        form.setDateOfBirth(user.getDateOfBirth());
         form.setPhone(user.getPhone());
+        form.setBio(user.getBio());
+        form.setDesiredPosition(user.getDesiredPosition());
+        form.setDesiredLocation(user.getDesiredLocation());
         return form;
     }
 
     @Transactional
     public void updateProfile(String email, ProfileUpdateForm form) {
         User user = getCurrentUserByEmail(email);
+        String oldAvatarUrl = user.getAvatarUrl();
 
         user.setFullName(form.getFullName().trim());
+        user.setDateOfBirth(form.getDateOfBirth());
         user.setPhone(normalizeNullable(form.getPhone()));
-        normalizeNullable(form.getBio());
-        normalizeNullable(form.getDesiredPosition());
-        normalizeNullable(form.getDesiredLocation());
+        user.setBio(normalizeNullable(form.getBio()));
+        user.setDesiredPosition(normalizeNullable(form.getDesiredPosition()));
+        user.setDesiredLocation(normalizeNullable(form.getDesiredLocation()));
 
-        userRepository.save(user);
+        MultipartFile avatarFile = form.getAvatarFile();
+        boolean hasNewAvatar = avatarFile != null && !avatarFile.isEmpty();
+
+        if (hasNewAvatar) {
+            String newAvatarUrl = avatarStorageService.saveAvatar(avatarFile);
+            user.setAvatarUrl(newAvatarUrl);
+            userRepository.save(user);
+            avatarStorageService.deleteAvatarIfExists(oldAvatarUrl);
+        } else if (form.isRemoveAvatar()) {
+            user.setAvatarUrl(null);
+            userRepository.save(user);
+            avatarStorageService.deleteAvatarIfExists(oldAvatarUrl);
+        } else {
+            userRepository.save(user);
+        }
     }
 
     @Transactional(readOnly = true)

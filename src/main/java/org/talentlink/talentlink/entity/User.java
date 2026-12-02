@@ -56,6 +56,9 @@ public class User {
     @Column(name = "desired_location", length = 150)
     private String desiredLocation;
 
+    @Column(name = "avatar_url", length = 255)
+    private String avatarUrl;
+
     @PrePersist
     protected void onCreate() {
         if (this.createdAt == null) {

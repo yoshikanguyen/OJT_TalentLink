@@ -37,9 +37,7 @@ public class ProfileController {
     @GetMapping
     public String showProfile(Principal principal, Model model) {
         User currentUser = profileService.getCurrentUserByEmail(principal.getName());
-        model.addAttribute("userEmail", currentUser.getEmail());
-        model.addAttribute("educations", educationService.getEducationsForUser(principal.getName()));
-        populateSkillAttributes(currentUser, model);
+        populateProfileViewAttributes(currentUser, model);
         if (!model.containsAttribute("profileForm")) {
             model.addAttribute("profileForm", profileService.getProfileForm(principal.getName()));
         }
@@ -52,7 +50,8 @@ public class ProfileController {
             BindingResult bindingResult,
             Principal principal,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes
+    ) {
         if (bindingResult.hasFieldErrors("dateOfBirth")) {
             FieldError dobError = bindingResult.getFieldError("dateOfBirth");
             if (dobError != null && "typeMismatch".equals(dobError.getCode())) {
@@ -61,22 +60,44 @@ public class ProfileController {
         }
 
         User currentUser = profileService.getCurrentUserByEmail(principal.getName());
-        model.addAttribute("userEmail", currentUser.getEmail());
 
         if (bindingResult.hasErrors()) {
-            model.addAttribute("educations", educationService.getEducationsForUser(principal.getName()));
-            populateSkillAttributes(currentUser, model);
+            populateProfileViewAttributes(currentUser, model);
             return "me/profile";
         }
 
-        profileService.updateProfile(principal.getName(), form);
+        try {
+            profileService.updateProfile(principal.getName(), form);
+        } catch (IllegalArgumentException ex) {
+            bindingResult.rejectValue("avatarFile", "invalid.avatar", ex.getMessage());
+            populateProfileViewAttributes(currentUser, model);
+            return "me/profile";
+        }
+
         redirectAttributes.addFlashAttribute("successMessage", "Cập nhật hồ sơ thành công.");
         return "redirect:/me/profile";
+    }
+
+    private void populateProfileViewAttributes(User currentUser, Model model) {
+        model.addAttribute("userEmail", currentUser.getEmail());
+        model.addAttribute("avatarUrl", currentUser.getAvatarUrl());
+        model.addAttribute("avatarInitial", resolveInitial(currentUser.getFullName(), currentUser.getEmail()));
+        model.addAttribute("educations", educationService.getEducationsForUser(currentUser.getEmail()));
+        populateSkillAttributes(currentUser, model);
     }
 
     private void populateSkillAttributes(User currentUser, Model model) {
         Long studentProfileId = currentUser.getId();
         model.addAttribute("groupedSkills", studentSkillService.findGroupedByCategory(studentProfileId));
         model.addAttribute("levelDescriptions", StudentSkillService.LEVEL_DESCRIPTIONS);
+    }
+
+    private String resolveInitial(String fullName, String email) {
+        String source = (fullName != null && !fullName.isBlank()) ? fullName.trim() : email;
+        if (source == null || source.isBlank()) {
+            return "?";
+        }
+        int codePoint = source.codePointAt(0);
+        return new String(Character.toChars(codePoint)).toUpperCase();
     }
 }

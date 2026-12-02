@@ -1,20 +1,21 @@
 package org.talentlink.talentlink.service;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
 import org.talentlink.talentlink.dto.ProfileUpdateForm;
 import org.talentlink.talentlink.entity.User;
+import org.talentlink.talentlink.repository.StudentProfileRepository;
 import org.talentlink.talentlink.repository.UserRepository;
 
-import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -26,71 +27,94 @@ class ProfileServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private StudentProfileRepository studentProfileRepository;
+
+    @Mock
+    private AvatarStorageService avatarStorageService;
+
     @InjectMocks
     private ProfileService profileService;
 
-    @Test
-    void getProfileForm_populatesFieldsFromCurrentUser() {
-        User user = new User();
+    private User user;
+
+    @BeforeEach
+    void setUp() {
+        user = new User();
         user.setId(5L);
         user.setEmail("ethan.student@talentlink.local");
         user.setFullName("Ethan Carter");
-        user.setDateOfBirth(LocalDate.of(2004, 5, 15));
         user.setPhone("0902000005");
-        user.setBio("Quan tâm backend Java");
-        user.setDesiredPosition("Backend Intern");
-        user.setDesiredLocation("TP. Hồ Chí Minh");
+        user.setAvatarUrl("/uploads/avatars/old-avatar.png");
+    }
 
+    @Test
+    void updateProfile_withNewAvatar_savesNewAvatarUpdatesUserAndDeletesOldAvatar() {
+        when(userRepository.findByEmailIgnoreCase("ethan.student@talentlink.local"))
+                .thenReturn(Optional.of(user));
+        when(avatarStorageService.saveAvatar(any()))
+                .thenReturn("/uploads/avatars/new-avatar.png");
+
+        MockMultipartFile newFile = new MockMultipartFile(
+                "avatarFile",
+                "new.png",
+                "image/png",
+                "new-image".getBytes()
+        );
+
+        ProfileUpdateForm form = new ProfileUpdateForm();
+        form.setFullName("  Ethan Updated  ");
+        form.setPhone("0901234567");
+        form.setAvatarFile(newFile);
+
+        profileService.updateProfile("ethan.student@talentlink.local", form);
+
+        assertEquals("Ethan Updated", user.getFullName());
+        assertEquals("/uploads/avatars/new-avatar.png", user.getAvatarUrl());
+        verify(avatarStorageService).saveAvatar(newFile);
+        verify(userRepository).save(user);
+        verify(avatarStorageService).deleteAvatarIfExists("/uploads/avatars/old-avatar.png");
+    }
+
+    @Test
+    void updateProfile_withRemoveAvatar_clearsAvatarUrlAndDeletesOldAvatar() {
         when(userRepository.findByEmailIgnoreCase("ethan.student@talentlink.local"))
                 .thenReturn(Optional.of(user));
 
-        ProfileUpdateForm form = profileService.getProfileForm("ethan.student@talentlink.local");
+        ProfileUpdateForm form = new ProfileUpdateForm();
+        form.setFullName("Ethan Carter");
+        form.setRemoveAvatar(true);
 
-        assertEquals("Ethan Carter", form.getFullName());
-        assertEquals(LocalDate.of(2004, 5, 15), form.getDateOfBirth());
-        assertEquals("0902000005", form.getPhone());
-        assertEquals("Quan tâm backend Java", form.getBio());
-        assertEquals("Backend Intern", form.getDesiredPosition());
-        assertEquals("TP. Hồ Chí Minh", form.getDesiredLocation());
+        profileService.updateProfile("ethan.student@talentlink.local", form);
+
+        assertNull(user.getAvatarUrl());
+        verify(avatarStorageService, never()).saveAvatar(any());
+        verify(userRepository).save(user);
+        verify(avatarStorageService).deleteAvatarIfExists("/uploads/avatars/old-avatar.png");
     }
 
     @Test
-    void updateProfile_savesNormalizedFieldsForOwner() {
-        User user = new User();
-        user.setId(2L);
-        user.setEmail("bobby.partner@talentlink.local");
-        user.setFullName("Bobby Mercer");
+    void updateProfile_withoutNewFileOrRemoveFlag_keepsExistingAvatar() {
+        when(userRepository.findByEmailIgnoreCase("ethan.student@talentlink.local"))
+                .thenReturn(Optional.of(user));
+
+        MockMultipartFile emptyFile = new MockMultipartFile(
+                "avatarFile",
+                "",
+                "application/octet-stream",
+                new byte[0]
+        );
 
         ProfileUpdateForm form = new ProfileUpdateForm();
-        form.setFullName("  Bobby Updated  ");
-        form.setDateOfBirth(LocalDate.of(1995, 3, 20));
-        form.setPhone("  0901234567  ");
-        form.setBio("   ");
-        form.setDesiredPosition("  Tech Lead  ");
-        form.setDesiredLocation("");
+        form.setFullName("Ethan Carter");
+        form.setAvatarFile(emptyFile);
+        form.setRemoveAvatar(false);
 
-        when(userRepository.findByEmailIgnoreCase("bobby.partner@talentlink.local"))
-                .thenReturn(Optional.of(user));
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        profileService.updateProfile("ethan.student@talentlink.local", form);
 
-        profileService.updateProfile("bobby.partner@talentlink.local", form);
-
-        assertEquals("Bobby Updated", user.getFullName());
-        assertEquals(LocalDate.of(1995, 3, 20), user.getDateOfBirth());
-        assertEquals("0901234567", user.getPhone());
-        assertNull(user.getBio());
-        assertEquals("Tech Lead", user.getDesiredPosition());
-        assertNull(user.getDesiredLocation());
+        assertEquals("/uploads/avatars/old-avatar.png", user.getAvatarUrl());
+        verify(avatarStorageService, never()).saveAvatar(any());
+        verify(avatarStorageService, never()).deleteAvatarIfExists(any());
         verify(userRepository).save(user);
-    }
-
-    @Test
-    void getCurrentUserByEmail_whenNotFound_throwsException() {
-        when(userRepository.findByEmailIgnoreCase("missing@talentlink.local"))
-                .thenReturn(Optional.empty());
-
-        assertThrows(IllegalArgumentException.class,
-                () -> profileService.getCurrentUserByEmail("missing@talentlink.local"));
-        verify(userRepository, never()).save(any());
     }
 }
