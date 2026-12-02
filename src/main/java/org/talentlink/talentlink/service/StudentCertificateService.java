@@ -8,7 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.talentlink.talentlink.dto.StudentCertificateForm;
 import org.talentlink.talentlink.entity.StudentCertificate;
+import org.talentlink.talentlink.entity.StudentProfile;
 import org.talentlink.talentlink.repository.StudentCertificateRepository;
+import org.talentlink.talentlink.repository.StudentProfileRepository;
 import org.talentlink.talentlink.security.CustomUserDetails;
 import org.talentlink.talentlink.security.RoleMappingHelper;
 
@@ -20,6 +22,7 @@ import java.util.List;
 public class StudentCertificateService {
 
     private final StudentCertificateRepository certificateRepository;
+    private final StudentProfileRepository studentProfileRepository;
     private final CertificateStorageService storageService;
     private final ProfileService profileService;
 
@@ -76,8 +79,12 @@ public class StudentCertificateService {
         StudentCertificate certificate = certificateRepository.findById(certificateId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy chứng chỉ."));
 
-        if (!isAdmin(authentication) && !isOwner(certificate.getStudentProfileId(), authentication)) {
-            throw new AccessDeniedException("Chỉ chủ hồ sơ và quản trị viên mới có quyền xem/tải file minh chứng.");
+        boolean canView = isAdmin(authentication)
+                || isOwner(certificate.getStudentProfileId(), authentication)
+                || canPartnerView(certificate.getStudentProfileId(), authentication);
+
+        if (!canView) {
+            throw new AccessDeniedException("Bạn không có quyền xem/tải file minh chứng này.");
         }
 
         Path filePath = storageService.resolveExistingFile(certificate.getStoredFileName());
@@ -96,6 +103,30 @@ public class StudentCertificateService {
             }
         }
         return false;
+    }
+
+    private boolean isPartner(Authentication authentication) {
+        for (GrantedAuthority authority : authentication.getAuthorities()) {
+            if ("ROLE_PARTNER".equals(authority.getAuthority())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean canPartnerView(Long certificateStudentProfileId, Authentication authentication) {
+        if (!isPartner(authentication)) {
+            return false;
+        }
+        return studentProfileRepository.findByIdWithUser(certificateStudentProfileId)
+                .map(this::isPublicAndActiveProfile)
+                .orElse(false);
+    }
+
+    private boolean isPublicAndActiveProfile(StudentProfile profile) {
+        return profile.getUser() != null
+                && Boolean.TRUE.equals(profile.getUser().getIsActive())
+                && "PUBLIC".equalsIgnoreCase(profile.getPrivacyStatus());
     }
 
     private boolean isOwner(Long certificateStudentProfileId, Authentication authentication) {
