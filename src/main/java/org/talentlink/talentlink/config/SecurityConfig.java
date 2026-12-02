@@ -67,7 +67,7 @@ public class SecurityConfig {
                         .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/login", "/register/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/partner/**").hasRole("PARTNER")
-                        .requestMatchers("/me/**").hasRole("STUDENT")
+                        .requestMatchers("/me/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
