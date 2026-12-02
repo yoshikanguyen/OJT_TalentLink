@@ -52,8 +52,7 @@ public class ProfileController {
             BindingResult bindingResult,
             Principal principal,
             Model model,
-            RedirectAttributes redirectAttributes
-    ) {
+            RedirectAttributes redirectAttributes) {
         if (bindingResult.hasFieldErrors("dateOfBirth")) {
             FieldError dobError = bindingResult.getFieldError("dateOfBirth");
             if (dobError != null && "typeMismatch".equals(dobError.getCode())) {
