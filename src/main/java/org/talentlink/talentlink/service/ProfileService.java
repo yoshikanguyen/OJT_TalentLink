@@ -92,4 +92,54 @@ public class ProfileService {
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
     }
+
+    @Transactional(readOnly = true)
+    public String getPrivacyStatusByEmail(String email) {
+        User user = getCurrentUserByEmail(email);
+        StudentProfile profile = studentProfileRepository.findByUser_Id(user.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Tài khoản chưa có hồ sơ sinh viên (student_profiles)."
+                ));
+        String status = profile.getPrivacyStatus();
+        return (status == null || status.isBlank()) ? "PRIVATE" : status.trim().toUpperCase();
+    }
+
+    @Transactional
+    public void submitProfileForReview(String email, int completionPercentage, int skillCount) {
+        User user = getCurrentUserByEmail(email);
+        StudentProfile profile = studentProfileRepository.findByUser_Id(user.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Tài khoản chưa có hồ sơ sinh viên (student_profiles)."
+                ));
+
+        StudentProfileStatusService.ProfileStatus current = parseStatus(profile.getPrivacyStatus());
+        StudentProfileStatusService.ProfileStatus next =
+                studentProfileStatusService.submitForReview(current, completionPercentage, skillCount);
+
+        profile.setPrivacyStatus(next.name());
+        studentProfileRepository.save(profile);
+    }
+
+    @Transactional
+    public void withdrawProfileToPrivate(String email) {
+        User user = getCurrentUserByEmail(email);
+        StudentProfile profile = studentProfileRepository.findByUser_Id(user.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Tài khoản chưa có hồ sơ sinh viên (student_profiles)."
+                ));
+
+        StudentProfileStatusService.ProfileStatus current = parseStatus(profile.getPrivacyStatus());
+        StudentProfileStatusService.ProfileStatus next =
+                studentProfileStatusService.withdrawToPrivate(current);
+
+        profile.setPrivacyStatus(next.name());
+        studentProfileRepository.save(profile);
+    }
+
+    private StudentProfileStatusService.ProfileStatus parseStatus(String rawStatus) {
+        if (rawStatus == null || rawStatus.isBlank()) {
+            return StudentProfileStatusService.ProfileStatus.PRIVATE;
+        }
+        return StudentProfileStatusService.ProfileStatus.valueOf(rawStatus.trim().toUpperCase());
+    }
 }
