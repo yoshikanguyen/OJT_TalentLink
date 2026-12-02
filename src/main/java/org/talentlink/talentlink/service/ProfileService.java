@@ -15,13 +15,16 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final StudentProfileRepository studentProfileRepository;
     private final AvatarStorageService avatarStorageService;
+    private final StudentProfileStatusService studentProfileStatusService;
 
     public ProfileService(UserRepository userRepository,
                           StudentProfileRepository studentProfileRepository,
-                          AvatarStorageService avatarStorageService) {
+                          AvatarStorageService avatarStorageService,
+                          StudentProfileStatusService studentProfileStatusService) {
         this.userRepository = userRepository;
         this.studentProfileRepository = studentProfileRepository;
         this.avatarStorageService = avatarStorageService;
+        this.studentProfileStatusService = studentProfileStatusService;
     }
 
     @Transactional(readOnly = true)
