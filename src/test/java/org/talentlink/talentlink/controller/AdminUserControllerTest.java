@@ -85,4 +85,27 @@ class AdminUserControllerTest {
         assertEquals("0", redirectAttrs.asMap().get("page"));
         assertEquals("10", redirectAttrs.asMap().get("size"));
     }
+
+    @Test
+    void createPartner_duplicateEmailOrInvalidInput_redirectsWithErrorFlash() {
+        doThrow(new IllegalArgumentException("Email đã tồn tại trong hệ thống."))
+                .when(adminUserService).createPartnerAccount(
+                        "Partner A", "partner@company.com", "123456", "0912345678", "Company XYZ"
+                );
+
+        RedirectAttributesModelMap redirectAttrs = new RedirectAttributesModelMap();
+
+        String view = controller.createPartner(
+                "Partner A",
+                "partner@company.com",
+                "123456",
+                "0912345678",
+                "Company XYZ",
+                redirectAttrs
+        );
+
+        assertEquals("redirect:/admin/users", view);
+        assertEquals("Email đã tồn tại trong hệ thống.", redirectAttrs.getFlashAttributes().get("errorMessage"));
+        assertNull(redirectAttrs.getFlashAttributes().get("successMessage"));
+    }
 }

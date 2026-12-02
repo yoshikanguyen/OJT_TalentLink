@@ -89,4 +89,32 @@ class SkillControllerTest {
 
         verify(skillService).toggleActive(1L);
     }
+
+    @Test
+    void createSkill_shouldRedirectWithErrorFlashMessageWhenNameIsBlank() throws Exception {
+        doThrow(new IllegalArgumentException("Tên kỹ năng không được để trống."))
+                .when(skillService).create("   ", "Backend");
+
+        mockMvc.perform(post("/admin/skills/create")
+                        .with(csrf())
+                        .param("name", "   ")
+                        .param("category", "Backend"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/skills"))
+                .andExpect(flash().attributeExists("errorMessage"));
+    }
+
+    @Test
+    void updateSkill_shouldRedirectWithErrorFlashMessageWhenInvalid() throws Exception {
+        doThrow(new IllegalArgumentException("Không tìm thấy kỹ năng hoặc tên kỹ năng không hợp lệ."))
+                .when(skillService).update(99L, "", "Backend");
+
+        mockMvc.perform(post("/admin/skills/99/update")
+                        .with(csrf())
+                        .param("name", "")
+                        .param("category", "Backend"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/skills"))
+                .andExpect(flash().attributeExists("errorMessage"));
+    }
 }

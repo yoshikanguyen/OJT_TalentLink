@@ -67,6 +67,7 @@ public class SecurityConfig {
                         .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/login", "/register/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/partner/**").hasRole("PARTNER")
+                        .requestMatchers("/student/**").hasRole("STUDENT")
                         .requestMatchers("/me/**").authenticated()
                         .anyRequest().authenticated()
                 )

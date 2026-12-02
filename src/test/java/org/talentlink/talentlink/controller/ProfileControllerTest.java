@@ -18,7 +18,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import org.talentlink.talentlink.dto.ProfileUpdateForm;
 import org.talentlink.talentlink.entity.User;
+import org.talentlink.talentlink.service.EducationService;
 import org.talentlink.talentlink.service.ProfileService;
+import org.talentlink.talentlink.service.StudentSkillService;
 
 import java.security.Principal;
 import java.time.LocalDate;
@@ -42,6 +44,12 @@ class ProfileControllerTest {
     private ProfileController profileController;
     private Principal principal;
 
+    @Mock
+    private EducationService educationService;
+
+    @Mock
+    private StudentSkillService studentSkillService;
+
     @BeforeAll
     static void setUpValidator() {
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
@@ -51,7 +59,7 @@ class ProfileControllerTest {
 
     @BeforeEach
     void setUp() {
-        profileController = new ProfileController(profileService);
+        profileController = new ProfileController(profileService, educationService, studentSkillService);
         principal = () -> "ethan.student@talentlink.local";
     }
 

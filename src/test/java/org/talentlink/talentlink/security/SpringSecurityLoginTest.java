@@ -121,7 +121,7 @@ class SpringSecurityLoginTest {
     @Test
     @WithMockUser(username = "partner@talentlink.edu.vn", roles = "PARTNER")
     void partnerAccessingStudentUrl_isForbidden() throws Exception {
-        mockMvc.perform(get("/me/home"))
+        mockMvc.perform(get("/student/my-projects"))
                 .andExpect(status().isForbidden());
     }
 
