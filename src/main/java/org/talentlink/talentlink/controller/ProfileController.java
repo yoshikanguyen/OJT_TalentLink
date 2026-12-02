@@ -13,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.talentlink.talentlink.dto.ProfileUpdateForm;
 import org.talentlink.talentlink.entity.User;
 import org.talentlink.talentlink.service.ProfileService;
+import org.talentlink.talentlink.service.EducationService;
 
 import java.security.Principal;
 
@@ -21,15 +22,18 @@ import java.security.Principal;
 public class ProfileController {
 
     private final ProfileService profileService;
+    private final EducationService educationService;
 
-    public ProfileController(ProfileService profileService) {
+    public ProfileController(ProfileService profileService, EducationService educationService) {
         this.profileService = profileService;
+        this.educationService = educationService;
     }
 
     @GetMapping
     public String showProfile(Principal principal, Model model) {
         User currentUser = profileService.getCurrentUserByEmail(principal.getName());
         model.addAttribute("userEmail", currentUser.getEmail());
+        model.addAttribute("educations", educationService.getEducationsForUser(principal.getName()));
         if (!model.containsAttribute("profileForm")) {
             model.addAttribute("profileForm", profileService.getProfileForm(principal.getName()));
         }

@@ -61,5 +61,56 @@
 
     <button type="submit">Lưu thay đổi</button>
 </form>
+
+<section id="educations" class="mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Học vấn</h2>
+        <a th:href="@{/me/profile/educations/new}" class="btn btn-primary btn-sm">
+            + Thêm học vấn
+        </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(educations)}" class="alert alert-light border">
+        Chưa có thông tin học vấn nào.
+    </div>
+
+    <div th:unless="${#lists.isEmpty(educations)}" class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead>
+            <tr>
+                <th>Trường</th>
+                <th>Chuyên ngành</th>
+                <th>Thời gian</th>
+                <th>GPA</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="edu : ${educations}">
+                <td th:text="${edu.schoolName}"></td>
+                <td th:text="${edu.major}"></td>
+                <td>
+                    <span th:text="${#temporals.format(edu.startDate, 'yyyy-MM-dd')}"></span>
+                    <span>–</span>
+                    <span th:text="${edu.endDate != null ? #temporals.format(edu.endDate, 'yyyy-MM-dd') : 'Hiện tại'}"></span>
+                </td>
+                <td th:text="${edu.gpa != null ? edu.gpa : '-'}"></td>
+                <td class="text-end text-nowrap">
+                    <a th:href="@{/me/profile/educations/{id}/edit(id=${edu.id})}"
+                       class="btn btn-outline-secondary btn-sm me-1">
+                        Sửa
+                    </a>
+                    <form th:action="@{/me/profile/educations/{id}/delete(id=${edu.id})}"
+                          method="post"
+                          class="d-inline"
+                          onsubmit="return confirm('Bạn có chắc chắn muốn xoá mục học vấn này không?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Xoá</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
 </body>
 </html>
