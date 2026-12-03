@@ -14,6 +14,7 @@ import org.talentlink.talentlink.dto.ProfileUpdateForm;
 import org.talentlink.talentlink.entity.User;
 import org.talentlink.talentlink.service.EducationService;
 import org.talentlink.talentlink.service.ProfileService;
+import org.talentlink.talentlink.service.ProfileViewService;
 import org.talentlink.talentlink.service.StudentSkillService;
 
 import java.security.Principal;
@@ -25,13 +26,16 @@ public class ProfileController {
     private final ProfileService profileService;
     private final EducationService educationService;
     private final StudentSkillService studentSkillService;
+    private final ProfileViewService profileViewService;
 
     public ProfileController(ProfileService profileService,
                              EducationService educationService,
-                             StudentSkillService studentSkillService) {
+                             StudentSkillService studentSkillService,
+                             ProfileViewService profileViewService) {
         this.profileService = profileService;
         this.educationService = educationService;
         this.studentSkillService = studentSkillService;
+        this.profileViewService = profileViewService;
     }
 
     @GetMapping

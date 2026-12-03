@@ -22,6 +22,15 @@
 
 <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
 
+<div class="alert alert-info d-flex justify-content-between align-items-center mb-3" role="status">
+    <div>
+        <strong>Lượt đối tác xem hồ sơ công khai:</strong>
+        <span class="fs-5 fw-bold ms-1" th:text="${profileViewCount != null ? profileViewCount : 0}">0</span> lượt xem
+    </div>
+    <span class="small text-muted" th:if="${recentProfileViews != null and !#lists.isEmpty(recentProfileViews)}"
+          th:text="'Xem gần nhất: ' + ${#temporals.format(recentProfileViews[0].viewedAt, 'dd/MM/yyyy HH:mm')}"></span>
+</div>
+
 <form th:action="@{/me/profile}" th:object="${profileForm}" method="post" enctype="multipart/form-data" novalidate>
     <div class="field">
         <label for="fullName">Họ tên *</label>

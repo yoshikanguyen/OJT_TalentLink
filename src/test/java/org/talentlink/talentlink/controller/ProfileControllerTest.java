@@ -21,6 +21,7 @@ import org.talentlink.talentlink.entity.User;
 import org.talentlink.talentlink.service.EducationService;
 import org.talentlink.talentlink.service.ProfileService;
 import org.talentlink.talentlink.service.StudentSkillService;
+import org.talentlink.talentlink.service.ProfileViewService;
 
 import java.security.Principal;
 import java.time.LocalDate;
@@ -50,6 +51,9 @@ class ProfileControllerTest {
     @Mock
     private StudentSkillService studentSkillService;
 
+    @Mock
+    private ProfileViewService profileViewService;
+
     @BeforeAll
     static void setUpValidator() {
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
@@ -59,7 +63,12 @@ class ProfileControllerTest {
 
     @BeforeEach
     void setUp() {
-        profileController = new ProfileController(profileService, educationService, studentSkillService);
+        profileController = new ProfileController(
+                profileService,
+                educationService,
+                studentSkillService,
+                profileViewService
+        );
         principal = () -> "ethan.student@talentlink.local";
     }
 
