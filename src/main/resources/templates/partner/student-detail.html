@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${studentUser.fullName} + ' — Hồ sơ sinh viên | TalentLink'">Chi tiết hồ sơ sinh viên</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <div class="mb-3">
+        <a th:href="@{/partner/students}" class="btn btn-outline-secondary btn-sm">&larr; Quay lại danh sách sinh viên</a>
+    </div>
+
+    <!-- Thông tin tổng quan sinh viên -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-column flex-md-row align-items-md-center gap-4">
+                <img th:if="${studentUser.avatarUrl != null and !#strings.isEmpty(studentUser.avatarUrl)}"
+                     th:src="@{${studentUser.avatarUrl}}"
+                     alt="Avatar"
+                     class="rounded-circle object-fit-cover"
+                     width="84" height="84">
+                <div th:unless="${studentUser.avatarUrl != null and !#strings.isEmpty(studentUser.avatarUrl)}"
+                     class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fs-3 fw-bold flex-shrink-0"
+                     style="width: 84px; height: 84px;"
+                     th:text="${studentUser.fullName != null and !#strings.isEmpty(#strings.trim(studentUser.fullName)) ? #strings.substring(#strings.trim(studentUser.fullName), 0, 1).toUpperCase() : '?'}">
+                    ?
+                </div>
+
+                <div class="flex-grow-1">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h1 class="h3 mb-0" th:text="${studentUser.fullName}">Họ tên sinh viên</h1>
+                        <span class="badge bg-success" th:text="${profile.privacyStatus}">PUBLIC</span>
+                    </div>
+                    <div class="text-muted small mb-2">
+                        <span th:text="${studentUser.email}">email@example.com</span>
+                        <span th:if="${studentUser.phone != null and !#strings.isEmpty(studentUser.phone)}"
+                              th:text="' • ' + ${studentUser.phone}"></span>
+                    </div>
+                    <div class="row g-2 small">
+                        <div class="col-sm-6" th:if="${studentUser.desiredPosition != null and !#strings.isEmpty(studentUser.desiredPosition)}">
+                            <strong>Vị trí mong muốn:</strong> <span th:text="${studentUser.desiredPosition}"></span>
+                        </div>
+                        <div class="col-sm-6" th:if="${studentUser.desiredLocation != null and !#strings.isEmpty(studentUser.desiredLocation)}">
+                            <strong>Địa điểm mong muốn:</strong> <span th:text="${studentUser.desiredLocation}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+            <div>
+                <h2 class="h6 text-uppercase text-muted mb-2">Giới thiệu</h2>
+                <p class="mb-0" style="white-space: pre-line;"
+                   th:text="${studentUser.bio != null and !#strings.isEmpty(studentUser.bio) ? studentUser.bio : 'Sinh viên chưa cập nhật phần giới thiệu.'}">
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Học vấn -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h2 class="h5 mb-0">Học vấn</h2>
+        </div>
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(educations)}" class="text-muted">Chưa có thông tin học vấn.</div>
+            <div th:unless="${#lists.isEmpty(educations)}" class="list-group list-group-flush">
+                <div class="list-group-item px-0" th:each="edu : ${educations}">
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <div>
+                            <div class="fw-semibold" th:text="${edu.schoolName}">Tên trường</div>
+                            <div class="text-muted small" th:text="${edu.major}">Chuyên ngành</div>
+                        </div>
+                        <div class="text-end small text-muted">
+                            <div th:text="${edu.startDate} + ' - ' + (${edu.endDate != null ? edu.endDate : 'Hiện tại'})"></div>
+                            <div th:if="${edu.gpa != null}" th:text="'GPA: ' + ${edu.gpa}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kỹ năng -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h2 class="h5 mb-0">Kỹ năng</h2>
+        </div>
+        <div class="card-body">
+            <div th:if="${groupedSkills == null or #maps.isEmpty(groupedSkills)}" class="text-muted">
+                Chưa có thông tin kỹ năng.
+            </div>
+            <div th:if="${groupedSkills != null and !#maps.isEmpty(groupedSkills)}" class="vstack gap-3">
+                <div th:each="entry : ${groupedSkills.entrySet()}">
+                    <h3 class="h6 fw-semibold mb-2" th:text="${entry.key}">Nhóm kỹ năng</h3>
+                    <div class="row g-2">
+                        <div class="col-md-6" th:each="ss : ${entry.value}">
+                            <div class="border rounded p-2 bg-white h-100">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-medium" th:text="${ss.skill.name}">Tên kỹ năng</span>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"
+                                          th:text="'Level ' + ${ss.proficiencyLevel} + '/5'">Level 3/5</span>
+                                </div>
+                                <div class="small text-muted mt-1"
+                                     th:if="${levelDescriptions != null and levelDescriptions.containsKey(ss.proficiencyLevel)}"
+                                     th:text="${levelDescriptions.get(ss.proficiencyLevel)}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dự án -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h2 class="h5 mb-0">Dự án cá nhân</h2>
+        </div>
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(projects)}" class="text-muted">Chưa có dự án nào.</div>
+            <div th:unless="${#lists.isEmpty(projects)}" class="row g-3">
+                <div class="col-12" th:each="proj : ${projects}">
+                    <div class="border rounded p-3 bg-white">
+                        <div class="d-flex justify-content-between flex-wrap gap-2 mb-1">
+                            <h3 class="h6 mb-0 fw-bold" th:text="${proj.projectName}">Tên dự án</h3>
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"
+                                  th:if="${proj.roleName != null and !#strings.isEmpty(proj.roleName)}"
+                                  th:text="${proj.roleName}">Vai trò</span>
+                        </div>
+                        <div class="small text-muted mb-2"
+                             th:if="${proj.technologies != null and !#strings.isEmpty(proj.technologies)}">
+                            <strong>Công nghệ:</strong> <span th:text="${proj.technologies}"></span>
+                        </div>
+                        <p class="small mb-2" style="white-space: pre-line;"
+                           th:if="${proj.description != null and !#strings.isEmpty(proj.description)}"
+                           th:text="${proj.description}"></p>
+                        <div class="d-flex flex-wrap gap-3 small">
+                            <a th:if="${proj.githubUrl != null and !#strings.isEmpty(proj.githubUrl)}"
+                               th:href="${proj.githubUrl}" target="_blank" rel="noopener noreferrer">
+                                GitHub Repository
+                            </a>
+                            <a th:if="${proj.demoUrl != null and !#strings.isEmpty(proj.demoUrl)}"
+                               th:href="${proj.demoUrl}" target="_blank" rel="noopener noreferrer">
+                                Live Demo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chứng chỉ -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h2 class="h5 mb-0">Chứng chỉ</h2>
+        </div>
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(certificates)}" class="text-muted">Chưa có chứng chỉ nào.</div>
+            <div th:unless="${#lists.isEmpty(certificates)}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Tên chứng chỉ</th>
+                        <th>Đơn vị cấp</th>
+                        <th>Ngày cấp</th>
+                        <th>File minh chứng</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="cert : ${certificates}">
+                        <td class="fw-medium" th:text="${cert.certificateName}">Tên chứng chỉ</td>
+                        <td th:text="${cert.issuingOrganization}">Đơn vị cấp</td>
+                        <td th:text="${cert.issueDate}">Ngày cấp</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a th:href="@{/partner/certificates/{id}/file(id=${cert.id})}"
+                                   target="_blank" rel="noopener noreferrer"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Xem file
+                                </a>
+                                <a th:href="@{/partner/certificates/{id}/file(id=${cert.id},download=true)}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    Tải xuống
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
