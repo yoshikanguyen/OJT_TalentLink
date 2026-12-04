@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách yêu cầu phỏng vấn - TalentLink</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Danh sách yêu cầu phỏng vấn đã gửi</h3>
+        <a th:href="@{/partner/candidates}" class="btn btn-outline-primary">Tìm ứng viên</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <form th:action="@{/partner/requests}" method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <select name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">Tất cả trạng thái</option>
+                <option th:each="st : ${statuses}"
+                        th:value="${st}"
+                        th:text="${st.displayName}"
+                        th:selected="${st == selectedStatus}"></option>
+            </select>
+        </div>
+    </form>
+
+    <div th:if="${requestPage == null || requestPage.isEmpty()}" class="alert alert-info">
+        Chưa có yêu cầu nào được gửi.
+    </div>
+
+    <div th:if="${requestPage != null && !requestPage.isEmpty()}" class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Ứng viên</th>
+                <th>Vị trí</th>
+                <th>Hình thức</th>
+                <th>Thời gian đề xuất</th>
+                <th>Ghi chú</th>
+                <th>Trạng thái</th>
+                <th>Ngày gửi</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="req, iterStat : ${requestPage.content}">
+                <td th:text="${requestPage.number * requestPage.size + iterStat.count}"></td>
+                <td>
+                    <span th:if="${req.studentProfile != null}">
+                        <a th:href="@{/partner/candidates/{id}(id=${req.studentProfile.id})}"
+                           th:text="${req.studentProfile.user != null && req.studentProfile.user.fullName != null ? req.studentProfile.user.fullName : 'Ứng viên #' + req.studentProfile.id}"></a>
+                    </span>
+                    <span th:unless="${req.studentProfile != null}">-</span>
+                </td>
+                <td th:text="${req.position}"></td>
+                <td th:text="${req.mode != null ? req.mode.displayName : '-'}"></td>
+                <td th:text="${req.proposedAt != null ? #temporals.format(req.proposedAt, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+                <td th:text="${req.note != null && !#strings.isEmpty(#strings.trim(req.note)) ? req.note : '-'}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${req.status != null && req.status.name() == 'PENDING'} ? ' bg-warning text-dark' :
+                                          (${req.status != null && req.status.name() == 'ACCEPTED'} ? ' bg-success' :
+                                          (${req.status != null && req.status.name() == 'REJECTED'} ? ' bg-danger' : ' bg-secondary'))"
+                          th:text="${req.status != null ? req.status.displayName : '-'}"></span>
+                </td>
+                <td th:text="${req.createdAt != null ? #temporals.format(req.createdAt, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${requestPage != null && requestPage.totalPages > 1}" aria-label="Phân trang yêu cầu">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${requestPage.first} ? ' disabled'">
+                <a class="page-link"
+                   th:href="@{/partner/requests(page=${requestPage.number - 1}, size=${requestPage.size}, status=${selectedStatus})}">
+                    Trước
+                </a>
+            </li>
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, requestPage.totalPages - 1)}"
+                th:classappend="${i == requestPage.number} ? ' active'">
+                <a class="page-link"
+                   th:text="${i + 1}"
+                   th:href="@{/partner/requests(page=${i}, size=${requestPage.size}, status=${selectedStatus})}"></a>
+            </li>
+            <li class="page-item" th:classappend="${requestPage.last} ? ' disabled'">
+                <a class="page-link"
+                   th:href="@{/partner/requests(page=${requestPage.number + 1}, size=${requestPage.size}, status=${selectedStatus})}">
+                    Sau
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>
