@@ -23,9 +23,12 @@
         .btn-secondary { display: inline-block; padding: 8px 14px; border-radius: 4px; border: 1px solid #b0b7c0; background: #f6f8fa; color: #111; text-decoration: none; font-size: 0.9rem; }
         .btn-sm { padding: 6px 10px; border-radius: 4px; border: 1px solid #b0b7c0; background: #fff; color: #111; cursor: pointer; font-size: 0.84rem; }
         .candidate-item { border: 1px solid #d0d7de; border-radius: 6px; padding: 14px 16px; margin-bottom: 12px; background: #fff; }
-        .candidate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+        .candidate-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+        .candidate-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
         .candidate-name { font-size: 1.05rem; font-weight: 700; }
         .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #e3f2fd; color: #0d47a1; }
+        .detail-link { text-decoration: none; color: #1565c0; font-size: 0.9rem; }
+        .detail-link:hover { text-decoration: underline; }
         .meta { font-size: 0.88rem; color: #57606a; margin-top: 6px; }
         .empty-box { padding: 16px; border: 1px solid #d0d7de; border-radius: 6px; background: #fafafa; color: #57606a; }
         .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
@@ -109,9 +112,12 @@
     <div class="candidate-item" th:each="cand : ${candidates}">
         <div class="candidate-head">
             <div class="candidate-name" th:text="${cand.user != null ? cand.user.fullName : 'Ứng viên #' + cand.id}">Ứng viên</div>
-            <span class="badge">
-                Hoàn thiện: <strong th:text="${completionScores[cand.id]}">0</strong>%
-            </span>
+            <div class="candidate-side">
+                <span class="badge">
+                    Hoàn thiện: <strong th:text="${completionScores[cand.id]}">0</strong>%
+                </span>
+                <a class="detail-link" th:href="@{/partner/candidates/{id}(id=${cand.id})}">Xem chi tiết</a>
+            </div>
         </div>
         <div class="meta">
             <span><strong>Vị trí mong muốn:</strong> <span th:text="${cand.user != null and cand.user.desiredPosition != null ? cand.user.desiredPosition : '-'}">-</span></span>

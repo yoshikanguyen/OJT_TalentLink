@@ -15,8 +15,7 @@ import org.talentlink.talentlink.entity.User;
 import org.talentlink.talentlink.service.EducationService;
 import org.talentlink.talentlink.service.ProfileCompletionService;
 import org.talentlink.talentlink.service.ProfileService;
-import org.talentlink.talentlink.service.StudentCertificateService;
-import org.talentlink.talentlink.service.StudentProjectService;
+import org.talentlink.talentlink.service.ProfileViewService;
 import org.talentlink.talentlink.service.StudentSkillService;
 
 import java.security.Principal;
@@ -29,22 +28,16 @@ public class ProfileController {
     private final ProfileService profileService;
     private final EducationService educationService;
     private final StudentSkillService studentSkillService;
-    private final StudentProjectService studentProjectService;
-    private final StudentCertificateService studentCertificateService;
-    private final ProfileCompletionService profileCompletionService;
+    private final ProfileViewService profileViewService;
 
     public ProfileController(ProfileService profileService,
                              EducationService educationService,
                              StudentSkillService studentSkillService,
-                             StudentProjectService studentProjectService,
-                             StudentCertificateService studentCertificateService,
-                             ProfileCompletionService profileCompletionService) {
+                             ProfileViewService profileViewService) {
         this.profileService = profileService;
         this.educationService = educationService;
         this.studentSkillService = studentSkillService;
-        this.studentProjectService = studentProjectService;
-        this.studentCertificateService = studentCertificateService;
-        this.profileCompletionService = profileCompletionService;
+        this.profileViewService = profileViewService;
     }
 
     @GetMapping
