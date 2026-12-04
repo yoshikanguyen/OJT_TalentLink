@@ -168,6 +168,8 @@
     </div>
 </template>
 
+<div th:replace="~{fragments/shortlist-confirm-modal :: confirmModal}"></div>
+
 <script>
     function addSkillRow() {
         const container = document.getElementById('skillFiltersContainer');

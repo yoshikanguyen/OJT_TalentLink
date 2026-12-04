@@ -1,10 +1,104 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <body>
-$END$
+<div th:fragment="confirmModal" th:if="${shortlistConfirmRequired}" class="tl-confirm-backdrop" role="dialog" aria-modal="true">
+  <style>
+    .tl-confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1050;
+    }
+    .tl-confirm-modal {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #d0d7de;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      color: #111;
+      text-align: left;
+    }
+    .tl-confirm-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid #e5e7eb;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .tl-confirm-body {
+      padding: 16px 18px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .tl-confirm-footer {
+      padding: 12px 18px;
+      border-top: 1px solid #e5e7eb;
+      background: #f8f9fa;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .tl-confirm-btn-keep {
+      padding: 7px 14px;
+      border-radius: 4px;
+      border: 1px solid #6c757d;
+      background: #6c757d;
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tl-confirm-btn-keep:hover {
+      background: #5a6268;
+    }
+    .tl-confirm-btn-update {
+      padding: 7px 14px;
+      border-radius: 4px;
+      border: 1px solid #1565c0;
+      background: #1565c0;
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tl-confirm-btn-update:hover {
+      background: #0d47a1;
+    }
+  </style>
+
+  <div class="tl-confirm-modal">
+    <div class="tl-confirm-header">Ứng viên đã có trong shortlist</div>
+    <div class="tl-confirm-body">
+      <p style="margin: 0 0 8px;">
+        Ghi chú hiện tại: <em th:text="${existingNote != null ? existingNote : '(Trống)'}"></em>
+      </p>
+      <p style="margin: 0;">
+        Ghi chú mới nhập: <strong th:text="${incomingNote != null ? incomingNote : '(Trống)'}"></strong>
+      </p>
+    </div>
+    <div class="tl-confirm-footer">
+      <form th:action="@{/partner/shortlist/add}" method="post" style="display: inline;">
+        <input type="hidden" name="studentProfileId" th:value="${confirmStudentProfileId}">
+        <input type="hidden" name="note" th:value="${incomingNote}">
+        <input type="hidden" name="updateExistingNote" value="false">
+        <input type="hidden" name="redirectUrl" th:value="${confirmRedirectUrl}">
+        <button type="submit" class="tl-confirm-btn-keep">Giữ nguyên</button>
+      </form>
+      <form th:action="@{/partner/shortlist/add}" method="post" style="display: inline;">
+        <input type="hidden" name="studentProfileId" th:value="${confirmStudentProfileId}">
+        <input type="hidden" name="note" th:value="${incomingNote}">
+        <input type="hidden" name="updateExistingNote" value="true">
+        <input type="hidden" name="redirectUrl" th:value="${confirmRedirectUrl}">
+        <button type="submit" class="tl-confirm-btn-update">Cập nhật</button>
+      </form>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
