@@ -12,4 +12,5 @@ public interface SkillRepository extends JpaRepository<Skill, Long> {
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 
     List<Skill> findAllByOrderByIdAsc();
+    List<Skill> findByIsActiveTrueOrderByNameAsc();
 }
