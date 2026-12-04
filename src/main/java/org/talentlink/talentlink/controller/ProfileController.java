@@ -12,9 +12,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.talentlink.talentlink.dto.ProfileUpdateForm;
 import org.talentlink.talentlink.entity.User;
-import org.talentlink.talentlink.service.*;
+import org.talentlink.talentlink.service.EducationService;
+import org.talentlink.talentlink.service.ProfileCompletionService;
+import org.talentlink.talentlink.service.ProfileService;
+import org.talentlink.talentlink.service.StudentCertificateService;
+import org.talentlink.talentlink.service.StudentProjectService;
+import org.talentlink.talentlink.service.StudentSkillService;
 
 import java.security.Principal;
+import java.util.Collection;
 
 @Controller
 @RequestMapping("/me/profile")
@@ -85,15 +91,46 @@ public class ProfileController {
         return "redirect:/me/profile";
     }
 
+    @PostMapping("/submit-review")
+    public String submitForReview(Principal principal, RedirectAttributes redirectAttributes) {
+        try {
+            User currentUser = profileService.getCurrentUserByEmail(principal.getName());
+            Long studentProfileId = profileService.resolveStudentProfileIdByEmail(currentUser.getEmail());
+            var educations = educationService.getEducationsForUser(currentUser.getEmail());
+            var groupedSkills = studentSkillService.findGroupedByCategory(studentProfileId);
+            var projects = studentProjectService.getProjectsByStudentId(studentProfileId);
+            var certificates = studentCertificateService.getCertificatesByStudentProfileId(studentProfileId);
+
+            int completionPercentage = profileCompletionService.calculate(
+                    currentUser, educations, groupedSkills, projects, certificates
+            ).percentage();
+
+            int skillCount = countSkills(groupedSkills);
+
+            profileService.submitProfileForReview(currentUser.getEmail(), completionPercentage, skillCount);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã gửi hồ sơ chờ duyệt.");
+        } catch (IllegalStateException | IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/me/profile";
+    }
+
+    @PostMapping("/withdraw")
+    public String withdrawToPrivate(Principal principal, RedirectAttributes redirectAttributes) {
+        try {
+            profileService.withdrawProfileToPrivate(principal.getName());
+            redirectAttributes.addFlashAttribute("successMessage", "Đã đưa hồ sơ về trạng thái Riêng tư.");
+        } catch (IllegalStateException | IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/me/profile";
+    }
+
     private void populateProfileViewAttributes(User currentUser, Model model) {
         model.addAttribute("userEmail", currentUser.getEmail());
         model.addAttribute("avatarUrl", currentUser.getAvatarUrl());
         model.addAttribute("avatarInitial", resolveInitial(currentUser.getFullName(), currentUser.getEmail()));
-        model.addAttribute("educations", educationService.getEducationsForUser(currentUser.getEmail()));
-        populateSkillAttributes(currentUser, model);
-    }
 
-    private void populateSkillAttributes(User currentUser, Model model) {
         Long studentProfileId = profileService.resolveStudentProfileIdByEmail(currentUser.getEmail());
         var educations = educationService.getEducationsForUser(currentUser.getEmail());
         var groupedSkills = studentSkillService.findGroupedByCategory(studentProfileId);
@@ -102,11 +139,28 @@ public class ProfileController {
 
         model.addAttribute("educations", educations);
         model.addAttribute("groupedSkills", groupedSkills);
+        model.addAttribute("levelDescriptions", StudentSkillService.LEVEL_DESCRIPTIONS);
         model.addAttribute("projects", projects);
         model.addAttribute("certificates", certificates);
-        model.addAttribute("profileCompletion", profileCompletionService.calculate(
+
+        int skillCount = countSkills(groupedSkills);
+        var completion = profileCompletionService.calculate(
                 currentUser, educations, groupedSkills, projects, certificates
-        ));
+        );
+
+        model.addAttribute("privacyStatus", profileService.getPrivacyStatusByEmail(currentUser.getEmail()));
+        model.addAttribute("skillCount", skillCount);
+        model.addAttribute("profileCompletion", completion);
+    }
+
+    private int countSkills(java.util.Map<?, ? extends Collection<?>> groupedSkills) {
+        if (groupedSkills == null) {
+            return 0;
+        }
+        return groupedSkills.values().stream()
+                .filter(list -> list != null)
+                .mapToInt(Collection::size)
+                .sum();
     }
 
     private String resolveInitial(String fullName, String email) {
