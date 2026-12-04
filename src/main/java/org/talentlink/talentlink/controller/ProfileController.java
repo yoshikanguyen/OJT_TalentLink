@@ -12,9 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.talentlink.talentlink.dto.ProfileUpdateForm;
 import org.talentlink.talentlink.entity.User;
-import org.talentlink.talentlink.service.EducationService;
-import org.talentlink.talentlink.service.ProfileService;
-import org.talentlink.talentlink.service.StudentSkillService;
+import org.talentlink.talentlink.service.*;
 
 import java.security.Principal;
 
@@ -25,13 +23,22 @@ public class ProfileController {
     private final ProfileService profileService;
     private final EducationService educationService;
     private final StudentSkillService studentSkillService;
+    private final StudentProjectService studentProjectService;
+    private final StudentCertificateService studentCertificateService;
+    private final ProfileCompletionService profileCompletionService;
 
     public ProfileController(ProfileService profileService,
                              EducationService educationService,
-                             StudentSkillService studentSkillService) {
+                             StudentSkillService studentSkillService,
+                             StudentProjectService studentProjectService,
+                             StudentCertificateService studentCertificateService,
+                             ProfileCompletionService profileCompletionService) {
         this.profileService = profileService;
         this.educationService = educationService;
         this.studentSkillService = studentSkillService;
+        this.studentProjectService = studentProjectService;
+        this.studentCertificateService = studentCertificateService;
+        this.profileCompletionService = profileCompletionService;
     }
 
     @GetMapping
@@ -87,9 +94,19 @@ public class ProfileController {
     }
 
     private void populateSkillAttributes(User currentUser, Model model) {
-        Long studentProfileId = currentUser.getId();
-        model.addAttribute("groupedSkills", studentSkillService.findGroupedByCategory(studentProfileId));
-        model.addAttribute("levelDescriptions", StudentSkillService.LEVEL_DESCRIPTIONS);
+        Long studentProfileId = profileService.resolveStudentProfileIdByEmail(currentUser.getEmail());
+        var educations = educationService.getEducationsForUser(currentUser.getEmail());
+        var groupedSkills = studentSkillService.findGroupedByCategory(studentProfileId);
+        var projects = studentProjectService.getProjectsByStudentId(studentProfileId);
+        var certificates = studentCertificateService.getCertificatesByStudentProfileId(studentProfileId);
+
+        model.addAttribute("educations", educations);
+        model.addAttribute("groupedSkills", groupedSkills);
+        model.addAttribute("projects", projects);
+        model.addAttribute("certificates", certificates);
+        model.addAttribute("profileCompletion", profileCompletionService.calculate(
+                currentUser, educations, groupedSkills, projects, certificates
+        ));
     }
 
     private String resolveInitial(String fullName, String email) {

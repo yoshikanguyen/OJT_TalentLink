@@ -22,7 +22,39 @@
 
 <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
 
-<form th:action="@{/me/profile}" th:object="${profileForm}" method="post" enctype="multipart/form-data" novalidate>
+<div class="card shadow-sm mb-4" th:if="${profileCompletion != null}">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 mb-0">Mức độ hoàn thiện hồ sơ</h2>
+            <span class="fw-bold text-primary" th:text="${profileCompletion.percentage} + '%'">0%</span>
+        </div>
+        <div class="progress mb-3" style="height: 10px;">
+            <div class="progress-bar"
+                 role="progressbar"
+                 th:style="'width: ' + ${profileCompletion.percentage} + '%'"
+                 th:attr="aria-valuenow=${profileCompletion.percentage},aria-valuemin=0,aria-valuemax=100">
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(profileCompletion.missingSections)}" class="small text-success">
+            Hồ sơ của bạn đã hoàn thiện đầy đủ các phần.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(profileCompletion.missingSections)}">
+            <div class="small text-muted mb-2">Các phần còn thiếu (bấm để bổ sung):</div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:each="item : ${profileCompletion.missingSections}"
+                   th:href="@{${item.targetUrl}}"
+                   class="btn btn-outline-primary btn-sm">
+                    <span th:text="${item.title}">Phần còn thiếu</span>
+                    <span class="badge bg-primary-subtle text-primary ms-1" th:text="'+' + ${item.weight} + '%'">+20%</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="section-basic-info" th:action="@{/me/profile}" th:object="${profileForm}" method="post" enctype="multipart/form-data" novalidate>
     <div class="field">
         <label for="fullName">Họ tên *</label>
         <input id="fullName" type="text" th:field="*{fullName}">
