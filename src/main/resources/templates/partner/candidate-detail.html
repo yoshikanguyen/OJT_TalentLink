@@ -119,7 +119,17 @@
     </div>
 </div>
 
+<!-- Nút mở modal gửi yêu cầu -->
+<button type="button"
+        class="btn btn-primary"
+        th:disabled="${hasActiveRequest}"
+        th:title="${hasActiveRequest} ? 'Bạn đã có yêu cầu đang xử lý cho ứng viên này' : 'Gửi yêu cầu phỏng vấn'"
+        onclick="openPartnerRequestPopup()">
+    <span th:text="${hasActiveRequest} ? 'Đã gửi yêu cầu (Đang xử lý)' : 'Gửi yêu cầu phỏng vấn'"></span>
+</button>
+
 <div th:replace="~{fragments/shortlist-confirm-modal :: confirmModal}"></div>
+<div th:replace="~{fragments/request-create-modal :: requestCreateModal(${candidate}, ${requestForm}, ${requestModes}, ${openRequestModal}, ${requestErrorMessage})}"></div>
 
 </body>
 </html>

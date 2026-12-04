@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="requestCreateModal(candidate, requestForm, requestModes, openRequestModal, requestErrorMessage)">
+    <style>
+        .tl-popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.52);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1055;
+            padding: 16px;
+        }
+        .tl-popup-overlay.is-open {
+            display: flex;
+        }
+        .tl-popup-card {
+            background: #ffffff;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+        .tl-popup-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .tl-popup-body {
+            padding: 18px 20px;
+        }
+        .tl-popup-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 14px 20px;
+            border-top: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+    </style>
+
+    <div id="partnerRequestPopup"
+         class="tl-popup-overlay"
+         th:classappend="${openRequestModal} ? ' is-open' : ''"
+         onclick="handleRequestBackdropClick(event)">
+        <div class="tl-popup-card" onclick="event.stopPropagation()">
+            <form th:action="@{/partner/candidates/{id}/requests(id=${candidate.id})}"
+                  th:object="${requestForm}"
+                  method="post">
+                <div class="tl-popup-header">
+                    <h5 class="mb-0 fw-semibold">Gửi yêu cầu phỏng vấn</h5>
+                    <button type="button"
+                            class="btn-close"
+                            aria-label="Đóng"
+                            onclick="closePartnerRequestPopup()"></button>
+                </div>
+
+                <div class="tl-popup-body">
+                    <div th:if="${requestErrorMessage}"
+                         class="alert alert-danger py-2 mb-3"
+                         th:text="${requestErrorMessage}"></div>
+
+                    <div class="mb-3">
+                        <label for="position" class="form-label">Vị trí tuyển dụng <span class="text-danger">*</span></label>
+                        <input type="text"
+                               id="position"
+                               class="form-control"
+                               th:field="*{position}"
+                               th:classappend="${#fields.hasErrors('position')} ? ' is-invalid' : ''"
+                               placeholder="Ví dụ: Backend Java Intern"
+                               maxlength="150"
+                               required>
+                        <div class="invalid-feedback" th:errors="*{position}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="mode" class="form-label">Hình thức <span class="text-danger">*</span></label>
+                        <select id="mode"
+                                class="form-select"
+                                th:field="*{mode}"
+                                th:classappend="${#fields.hasErrors('mode')} ? ' is-invalid' : ''"
+                                required>
+                            <option value="">-- Chọn hình thức --</option>
+                            <option th:each="m : ${requestModes}"
+                                    th:value="${m}"
+                                    th:text="${m.displayName}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{mode}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="proposedAt" class="form-label">Thời gian đề xuất <span class="text-danger">*</span></label>
+                        <input type="datetime-local"
+                               id="proposedAt"
+                               class="form-control"
+                               th:field="*{proposedAt}"
+                               th:classappend="${#fields.hasErrors('proposedAt')} ? ' is-invalid' : ''"
+                               required>
+                        <div class="invalid-feedback" th:errors="*{proposedAt}"></div>
+                    </div>
+
+                    <div class="mb-0">
+                        <label for="note" class="form-label">Ghi chú</label>
+                        <textarea id="note"
+                                  class="form-control"
+                                  rows="3"
+                                  th:field="*{note}"
+                                  th:classappend="${#fields.hasErrors('note')} ? ' is-invalid' : ''"
+                                  placeholder="Nội dung trao đổi, địa điểm hoặc link họp dự kiến..."
+                                  maxlength="1000"></textarea>
+                        <div class="invalid-feedback" th:errors="*{note}"></div>
+                    </div>
+                </div>
+
+                <div class="tl-popup-footer">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="closePartnerRequestPopup()">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openPartnerRequestPopup() {
+            const popup = document.getElementById('partnerRequestPopup');
+            if (popup) {
+                popup.classList.add('is-open');
+            }
+        }
+
+        function closePartnerRequestPopup() {
+            const popup = document.getElementById('partnerRequestPopup');
+            if (popup) {
+                popup.classList.remove('is-open');
+            }
+        }
+
+        function handleRequestBackdropClick(event) {
+            if (event.target && event.target.id === 'partnerRequestPopup') {
+                closePartnerRequestPopup();
+            }
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closePartnerRequestPopup();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const input = document.getElementById('proposedAt');
+            if (input) {
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                input.min = now.toISOString().slice(0, 16);
+            }
+        });
+    </script>
+</div>
+</body>
+</html>
