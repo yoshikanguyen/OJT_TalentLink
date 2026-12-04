@@ -194,6 +194,13 @@
     </div>
 </div>
 
+<div class="alert-error"
+     th:if="${privacyStatus == 'REJECTED' and latestRejectionReason != null and !#strings.isEmpty(latestRejectionReason)}"
+     style="margin-bottom: 16px;">
+    <strong>Hồ sơ bị từ chối duyệt:</strong>
+    <span th:text="${latestRejectionReason}">Lý do từ chối</span>
+</div>
+
 <form id="section-basic-info" th:action="@{/me/profile}" th:object="${profileForm}" method="post" enctype="multipart/form-data" novalidate>
     <div class="field">
         <label for="fullName">Họ tên *</label>
