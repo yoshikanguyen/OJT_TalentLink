@@ -1,7 +1,8 @@
 package org.talentlink.talentlink.entity.enums;
 
 public enum RequestStatus {
-    PENDING("Đang xử lý"),
+    PENDING("Đã gửi"),
+    FORWARDED("Đã chuyển"),
     ACCEPTED("Đã chấp nhận"),
     REJECTED("Đã từ chối"),
     CANCELLED("Đã hủy"),
@@ -18,6 +19,6 @@ public enum RequestStatus {
     }
 
     public boolean isInProgress() {
-        return this == PENDING;
+        return this == PENDING || this == FORWARDED;
     }
 }

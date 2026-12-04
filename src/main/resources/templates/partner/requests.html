@@ -13,6 +13,7 @@
     </div>
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
     <form th:action="@{/partner/requests}" method="get" class="row g-2 mb-3">
         <div class="col-auto">
@@ -38,9 +39,10 @@
                 <th>Ứng viên</th>
                 <th>Vị trí</th>
                 <th>Hình thức</th>
-                <th>Thời gian đề xuất</th>
+                <th>Thời gian hẹn / đề xuất</th>
                 <th>Ghi chú</th>
                 <th>Trạng thái</th>
+                <th>Lý do từ chối / Hủy</th>
                 <th>Ngày gửi</th>
             </tr>
             </thead>
@@ -61,9 +63,17 @@
                 <td>
                     <span class="badge"
                           th:classappend="${req.status != null && req.status.name() == 'PENDING'} ? ' bg-warning text-dark' :
+                                          (${req.status != null && req.status.name() == 'FORWARDED'} ? ' bg-info text-dark' :
                                           (${req.status != null && req.status.name() == 'ACCEPTED'} ? ' bg-success' :
-                                          (${req.status != null && req.status.name() == 'REJECTED'} ? ' bg-danger' : ' bg-secondary'))"
+                                          (${req.status != null && req.status.name() == 'REJECTED'} ? ' bg-danger' : ' bg-secondary')))"
                           th:text="${req.status != null ? req.status.displayName : '-'}"></span>
+                </td>
+                <td>
+                    <span th:if="${req.rejectionReason != null && !#strings.isEmpty(#strings.trim(req.rejectionReason))}"
+                          th:text="'Từ chối: ' + ${req.rejectionReason}"></span>
+                    <span th:if="${req.cancellationReason != null && !#strings.isEmpty(#strings.trim(req.cancellationReason))}"
+                          th:text="'Hủy: ' + ${req.cancellationReason}"></span>
+                    <span th:if="${(req.rejectionReason == null || #strings.isEmpty(#strings.trim(req.rejectionReason))) && (req.cancellationReason == null || #strings.isEmpty(#strings.trim(req.cancellationReason)))}">-</span>
                 </td>
                 <td th:text="${req.createdAt != null ? #temporals.format(req.createdAt, 'dd/MM/yyyy HH:mm') : '-'}"></td>
             </tr>
