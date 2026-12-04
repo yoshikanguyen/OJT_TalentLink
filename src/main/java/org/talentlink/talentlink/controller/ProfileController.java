@@ -12,11 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.talentlink.talentlink.dto.ProfileUpdateForm;
 import org.talentlink.talentlink.entity.User;
-import org.talentlink.talentlink.service.EducationService;
-import org.talentlink.talentlink.service.ProfileCompletionService;
-import org.talentlink.talentlink.service.ProfileService;
-import org.talentlink.talentlink.service.ProfileViewService;
-import org.talentlink.talentlink.service.StudentSkillService;
+import org.talentlink.talentlink.service.*;
 
 import java.security.Principal;
 import java.util.Collection;
@@ -29,15 +25,24 @@ public class ProfileController {
     private final EducationService educationService;
     private final StudentSkillService studentSkillService;
     private final ProfileViewService profileViewService;
+    private final StudentProjectService studentProjectService;
+    private final StudentCertificateService studentCertificateService;
+    private final ProfileCompletionService profileCompletionService;
 
     public ProfileController(ProfileService profileService,
                              EducationService educationService,
                              StudentSkillService studentSkillService,
-                             ProfileViewService profileViewService) {
+                             ProfileViewService profileViewService,
+                             StudentProjectService studentProjectService,
+                             StudentCertificateService studentCertificateService,
+                             ProfileCompletionService profileCompletionService) {
         this.profileService = profileService;
         this.educationService = educationService;
         this.studentSkillService = studentSkillService;
         this.profileViewService = profileViewService;
+        this.studentProjectService = studentProjectService;
+        this.studentCertificateService = studentCertificateService;
+        this.profileCompletionService = profileCompletionService;
     }
 
     @GetMapping

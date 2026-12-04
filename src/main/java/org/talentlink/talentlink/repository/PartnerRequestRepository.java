@@ -30,4 +30,26 @@ public interface PartnerRequestRepository extends JpaRepository<PartnerRequest, 
 
     @EntityGraph(attributePaths = {"studentProfile", "studentProfile.user"})
     Optional<PartnerRequest> findByIdAndPartnerUser_Id(Long id, Long partnerUserId);
+
+    // --- Bổ sung cho Admin ---
+    @EntityGraph(attributePaths = {"partnerUser", "studentProfile", "studentProfile.user"})
+    Page<PartnerRequest> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    @EntityGraph(attributePaths = {"partnerUser", "studentProfile", "studentProfile.user"})
+    Page<PartnerRequest> findByStatusOrderByCreatedAtDesc(RequestStatus status, Pageable pageable);
+
+    // --- Bổ sung cho Student ---
+    @EntityGraph(attributePaths = {"partnerUser", "studentProfile", "studentProfile.user"})
+    Page<PartnerRequest> findByStudentProfile_IdAndStatusInOrderByCreatedAtDesc(
+            Long studentProfileId,
+            Collection<RequestStatus> statuses,
+            Pageable pageable
+    );
+
+    @EntityGraph(attributePaths = {"partnerUser", "studentProfile", "studentProfile.user"})
+    Page<PartnerRequest> findByStudentProfile_IdAndStatusOrderByCreatedAtDesc(
+            Long studentProfileId,
+            RequestStatus status,
+            Pageable pageable
+    );
 }

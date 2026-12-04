@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Yêu cầu phỏng vấn của tôi - Sinh viên</title>
+</head>
+<body>
+<h1>Yêu cầu phỏng vấn được chuyển đến</h1>
+
+<div th:if="${successMessage}" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+<form th:action="@{/student/my-requests}" method="get">
+    <label for="status">Trạng thái:</label>
+    <select id="status" name="status">
+        <option value="">Tất cả</option>
+        <option th:each="st : ${statuses}"
+                th:value="${st.name()}"
+                th:text="${st.displayName}"
+                th:selected="${selectedStatus != null and selectedStatus == st}">
+        </option>
+    </select>
+    <button type="submit">Lọc</button>
+</form>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Đối tác</th>
+        <th>Vị trí</th>
+        <th>Hình thức</th>
+        <th>Thời gian hẹn / đề xuất</th>
+        <th>Ghi chú từ đối tác</th>
+        <th>Trạng thái</th>
+        <th>Lý do từ chối</th>
+        <th>Phản hồi của bạn</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:if="${requestPage == null or requestPage.empty}">
+        <td colspan="9">Chưa có yêu cầu phỏng vấn nào.</td>
+    </tr>
+    <tr th:each="req : ${requestPage.content}">
+        <td th:text="${req.id}">1</td>
+        <td th:text="${req.partnerUser != null ? req.partnerUser.email : '-'}">partner@example.com</td>
+        <td th:text="${req.position}">Java Backend</td>
+        <td th:text="${req.mode != null ? req.mode.name() : '-'}">ONLINE</td>
+        <td th:text="${req.proposedAt != null ? #temporals.format(req.proposedAt, 'dd/MM/yyyy HH:mm') : '-'}">05/12/2026 09:00</td>
+        <td th:text="${req.note != null and !#strings.isEmpty(#strings.trim(req.note)) ? req.note : '-'}">-</td>
+        <td th:text="${req.status != null ? req.status.displayName : '-'}">Đã chuyển</td>
+        <td th:text="${req.rejectionReason != null and !#strings.isEmpty(#strings.trim(req.rejectionReason)) ? req.rejectionReason : '-'}">-</td>
+        <td>
+            <div th:if="${req.status != null and req.status.name() == 'FORWARDED'}">
+                <form th:action="@{/student/my-requests/{id}/accept(id=${req.id})}"
+                      method="post"
+                      style="margin-bottom: 6px;">
+                    <input th:if="${_csrf != null}" type="hidden"
+                           th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <label>Chốt lịch hẹn:
+                        <input type="datetime-local"
+                               name="confirmedProposedAt"
+                               th:value="${req.proposedAt != null ? #temporals.format(req.proposedAt, 'yyyy-MM-dd''T''HH:mm') : ''}"/>
+                    </label>
+                    <button type="submit">Chấp nhận &amp; chốt lịch</button>
+                </form>
+
+                <form th:action="@{/student/my-requests/{id}/reject(id=${req.id})}"
+                      method="post">
+                    <input th:if="${_csrf != null}" type="hidden"
+                           th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="text"
+                           name="rejectionReason"
+                           placeholder="Nhập lý do từ chối (bắt buộc)"
+                           required/>
+                    <button type="submit">Từ chối</button>
+                </form>
+            </div>
+            <span th:if="${req.status == null or req.status.name() != 'FORWARDED'}">-</span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<div th:if="${requestPage != null and requestPage.totalPages > 1}">
+    <a th:if="${requestPage.hasPrevious()}"
+       th:href="@{/student/my-requests(page=${requestPage.number - 1}, size=${requestPage.size}, status=${selectedStatus})}">
+        Trang trước
+    </a>
+    <span th:text="${'Trang ' + (requestPage.number + 1) + ' / ' + requestPage.totalPages}"></span>
+    <a th:if="${requestPage.hasNext()}"
+       th:href="@{/student/my-requests(page=${requestPage.number + 1}, size=${requestPage.size}, status=${selectedStatus})}">
+        Trang sau
+    </a>
+</div>
+</body>
+</html>

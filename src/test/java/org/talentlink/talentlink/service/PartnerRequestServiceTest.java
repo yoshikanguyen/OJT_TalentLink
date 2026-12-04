@@ -168,4 +168,183 @@ class PartnerRequestServiceTest {
                 10L, RequestStatus.ACCEPTED, pageable
         );
     }
+
+    @Test
+    @DisplayName("Admin chuyển yêu cầu PENDING cho sinh viên thành công")
+    void forwardToStudent_whenPending_shouldUpdateToForwarded() {
+        User adminUser = new User();
+        adminUser.setId(1L);
+
+        PartnerRequest request = PartnerRequest.builder()
+                .id(500L)
+                .partnerUser(partnerUser)
+                .studentProfile(studentProfile)
+                .position("Backend Java")
+                .mode(RequestMode.ONLINE)
+                .proposedAt(LocalDateTime.now().plusDays(2))
+                .status(RequestStatus.PENDING)
+                .build();
+
+        when(partnerRequestRepository.findById(500L)).thenReturn(Optional.of(request));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(adminUser));
+        when(partnerRequestRepository.save(any(PartnerRequest.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        PartnerRequest result = partnerRequestService.forwardToStudent(500L, 1L);
+
+        assertEquals(RequestStatus.FORWARDED, result.getStatus());
+        assertEquals(adminUser, result.getForwardedByUser());
+        assertNotNull(result.getForwardedAt());
+        verify(partnerRequestRepository).save(request);
+    }
+
+    @Test
+    @DisplayName("Từ chối chuyển tiếp khi yêu cầu không ở trạng thái PENDING")
+    void forwardToStudent_whenNotPending_shouldThrowIllegalStateException() {
+        PartnerRequest request = PartnerRequest.builder()
+                .id(500L)
+                .status(RequestStatus.FORWARDED)
+                .build();
+
+        when(partnerRequestRepository.findById(500L)).thenReturn(Optional.of(request));
+
+        assertThrows(IllegalStateException.class,
+                () -> partnerRequestService.forwardToStudent(500L, 1L));
+        verify(partnerRequestRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Admin hủy yêu cầu khi đang ở trạng thái PENDING hoặc FORWARDED")
+    void cancelByAdmin_whenPendingOrForwarded_shouldUpdateToCancelled() {
+        PartnerRequest request = PartnerRequest.builder()
+                .id(500L)
+                .status(RequestStatus.FORWARDED)
+                .build();
+
+        when(partnerRequestRepository.findById(500L)).thenReturn(Optional.of(request));
+        when(partnerRequestRepository.save(any(PartnerRequest.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        PartnerRequest result = partnerRequestService.cancelByAdmin(500L, "  Hủy theo yêu cầu  ");
+
+        assertEquals(RequestStatus.CANCELLED, result.getStatus());
+        assertEquals("Hủy theo yêu cầu", result.getCancellationReason());
+        assertNotNull(result.getCancelledAt());
+    }
+
+    @Test
+    @DisplayName("Không cho admin hủy yêu cầu đã ACCEPTED")
+    void cancelByAdmin_whenAccepted_shouldThrowIllegalStateException() {
+        PartnerRequest request = PartnerRequest.builder()
+                .id(500L)
+                .status(RequestStatus.ACCEPTED)
+                .build();
+
+        when(partnerRequestRepository.findById(500L)).thenReturn(Optional.of(request));
+
+        assertThrows(IllegalStateException.class,
+                () -> partnerRequestService.cancelByAdmin(500L, "Hủy"));
+        verify(partnerRequestRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Sinh viên chấp nhận yêu cầu FORWARDED và cập nhật lịch hẹn mới")
+    void acceptByStudent_whenForwardedAndConfirmedTimeInFuture_shouldAcceptAndUpdateProposedAt() {
+        LocalDateTime confirmedAt = LocalDateTime.now().plusDays(4);
+        PartnerRequest request = PartnerRequest.builder()
+                .id(500L)
+                .studentProfile(studentProfile)
+                .proposedAt(LocalDateTime.now().plusDays(2))
+                .status(RequestStatus.FORWARDED)
+                .build();
+
+        when(partnerRequestRepository.findById(500L)).thenReturn(Optional.of(request));
+        when(partnerRequestRepository.save(any(PartnerRequest.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        PartnerRequest result = partnerRequestService.acceptByStudent(500L, 25L, confirmedAt);
+
+        assertEquals(RequestStatus.ACCEPTED, result.getStatus());
+        assertEquals(confirmedAt, result.getProposedAt());
+        assertNull(result.getRejectionReason());
+        assertNotNull(result.getRespondedAt());
+    }
+
+    @Test
+    @DisplayName("Từ chối cho sinh viên thao tác yêu cầu không thuộc hồ sơ của mình")
+    void acceptByStudent_whenWrongStudentProfile_shouldThrowAccessDeniedException() {
+        PartnerRequest request = PartnerRequest.builder()
+                .id(500L)
+                .studentProfile(studentProfile)
+                .status(RequestStatus.FORWARDED)
+                .build();
+
+        when(partnerRequestRepository.findById(500L)).thenReturn(Optional.of(request));
+
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> partnerRequestService.acceptByStudent(500L, 999L, null));
+        verify(partnerRequestRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Sinh viên từ chối yêu cầu FORWARDED khi có lý do hợp lệ")
+    void rejectByStudent_whenForwardedAndValidReason_shouldReject() {
+        PartnerRequest request = PartnerRequest.builder()
+                .id(500L)
+                .studentProfile(studentProfile)
+                .status(RequestStatus.FORWARDED)
+                .build();
+
+        when(partnerRequestRepository.findById(500L)).thenReturn(Optional.of(request));
+        when(partnerRequestRepository.save(any(PartnerRequest.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        PartnerRequest result = partnerRequestService.rejectByStudent(500L, 25L, "  Bận lịch học  ");
+
+        assertEquals(RequestStatus.REJECTED, result.getStatus());
+        assertEquals("Bận lịch học", result.getRejectionReason());
+        assertNotNull(result.getRespondedAt());
+    }
+
+    @Test
+    @DisplayName("Từ chối khi sinh viên không nhập lý do từ chối")
+    void rejectByStudent_whenBlankReason_shouldThrowIllegalArgumentException() {
+        PartnerRequest request = PartnerRequest.builder()
+                .id(500L)
+                .studentProfile(studentProfile)
+                .status(RequestStatus.FORWARDED)
+                .build();
+
+        when(partnerRequestRepository.findById(500L)).thenReturn(Optional.of(request));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> partnerRequestService.rejectByStudent(500L, 25L, "   "));
+        verify(partnerRequestRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Sinh viên lọc trạng thái PENDING sẽ trả về trang rỗng vì chưa được chuyển")
+    void getStudentRequests_whenPendingFilter_shouldReturnEmptyPage() {
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Page<PartnerRequest> result = partnerRequestService.getStudentRequests(25L, RequestStatus.PENDING, pageable);
+
+        assertTrue(result.isEmpty());
+        verify(partnerRequestRepository, never())
+                .findByStudentProfile_IdAndStatusOrderByCreatedAtDesc(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Admin lấy toàn bộ danh sách yêu cầu khi không truyền bộ lọc trạng thái")
+    void getAdminRequests_withoutStatusFilter_shouldReturnAll() {
+        Pageable pageable = PageRequest.of(0, 10);
+        PartnerRequest request = PartnerRequest.builder().id(500L).status(RequestStatus.PENDING).build();
+        when(partnerRequestRepository.findAllByOrderByCreatedAtDesc(pageable))
+                .thenReturn(new PageImpl<>(List.of(request), pageable, 1));
+
+        Page<PartnerRequest> result = partnerRequestService.getAdminRequests(null, pageable);
+
+        assertEquals(1, result.getTotalElements());
+        verify(partnerRequestRepository).findAllByOrderByCreatedAtDesc(pageable);
+    }
 }

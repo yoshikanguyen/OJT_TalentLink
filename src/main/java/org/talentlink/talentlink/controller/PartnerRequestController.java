@@ -20,7 +20,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.talentlink.talentlink.dto.CreatePartnerRequestForm;
 import org.talentlink.talentlink.entity.PartnerRequest;
 import org.talentlink.talentlink.entity.User;
-import org.talentlink.talentlink.entity.enums.RequestMode;
 import org.talentlink.talentlink.entity.enums.RequestStatus;
 import org.talentlink.talentlink.exception.DuplicateActiveRequestException;
 import org.talentlink.talentlink.repository.UserRepository;
