@@ -11,7 +11,8 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "companies")
-@Getter @Setter
+@Getter
+@Setter
 public class Company {
 
     @Id
@@ -24,6 +25,9 @@ public class Company {
     @Column(name = "industry", length = 120)
     private String industry;
 
+    @Column(name = "company_size", length = 60)
+    private String companySize;
+
     @Column(name = "website", length = 255)
     private String website;
 
@@ -32,4 +36,7 @@ public class Company {
 
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "logo_url", length = 255)
+    private String logoUrl;
 }
