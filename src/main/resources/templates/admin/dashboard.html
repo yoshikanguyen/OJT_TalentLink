@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - TalentLink</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
+        .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .card h3 { margin: 0 0 12px; font-size: 1rem; }
+        @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/admin-nav :: adminNav('dashboard')}"></div>
+
+<div class="container">
+    <h2>Thống kê hệ thống (/admin)</h2>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Hồ sơ theo trạng thái</h3>
+            <canvas id="profileStatusChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h3>Top 10 kỹ năng phổ biến</h3>
+            <canvas id="topSkillsChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h3>Yêu cầu phỏng vấn theo trạng thái</h3>
+            <canvas id="requestStatusChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h3>Đăng ký mới 30 ngày gần nhất</h3>
+            <canvas id="registrations30DaysChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const stats = /*[[${stats}]]*/ {
+        profileStatusCounts: [],
+        topSkills: [],
+        requestStatusCounts: [],
+        dailyRegistrations30Days: []
+    };
+
+    new Chart(document.getElementById('profileStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: stats.profileStatusCounts.map(x => x.label),
+            datasets: [{
+                data: stats.profileStatusCounts.map(x => x.count),
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444']
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('topSkillsChart'), {
+        type: 'bar',
+        data: {
+            labels: stats.topSkills.map(x => x.skillName),
+            datasets: [{
+                label: 'Số sinh viên sở hữu',
+                data: stats.topSkills.map(x => x.usageCount),
+                backgroundColor: '#6366f1'
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+
+    new Chart(document.getElementById('requestStatusChart'), {
+        type: 'bar',
+        data: {
+            labels: stats.requestStatusCounts.map(x => x.label),
+            datasets: [{
+                label: 'Số yêu cầu',
+                data: stats.requestStatusCounts.map(x => x.count),
+                backgroundColor: '#0ea5e9'
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+
+    new Chart(document.getElementById('registrations30DaysChart'), {
+        type: 'line',
+        data: {
+            labels: stats.dailyRegistrations30Days.map(x => x.date),
+            datasets: [{
+                label: 'Đăng ký mới / ngày',
+                data: stats.dailyRegistrations30Days.map(x => x.count),
+                borderColor: '#16a34a',
+                backgroundColor: 'rgba(22, 163, 74, 0.15)',
+                fill: true,
+                tension: 0.25
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+</script>
+</body>
+</html>

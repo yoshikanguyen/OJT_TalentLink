@@ -4,13 +4,20 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.talentlink.talentlink.entity.PartnerRequest;
 import org.talentlink.talentlink.entity.enums.RequestStatus;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface PartnerRequestRepository extends JpaRepository<PartnerRequest, Long> {
+
+    interface RequestStatusCountProjection {
+        RequestStatus getStatus();
+        Long getTotal();
+    }
 
     boolean existsByPartnerUser_IdAndStudentProfile_IdAndStatusIn(
             Long partnerUserId,
@@ -52,4 +59,12 @@ public interface PartnerRequestRepository extends JpaRepository<PartnerRequest, 
             RequestStatus status,
             Pageable pageable
     );
+
+    // --- Thống kê cho Admin Dashboard ---
+    @Query("""
+            SELECT r.status AS status, COUNT(r) AS total
+            FROM PartnerRequest r
+            GROUP BY r.status
+            """)
+    List<RequestStatusCountProjection> countByStatusGrouped();
 }

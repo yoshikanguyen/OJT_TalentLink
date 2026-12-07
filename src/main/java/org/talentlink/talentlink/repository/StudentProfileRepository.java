@@ -13,6 +13,12 @@ import java.util.Optional;
 
 public interface StudentProfileRepository extends JpaRepository<StudentProfile, Long>,
         JpaSpecificationExecutor<StudentProfile> {
+
+    interface PrivacyStatusCountProjection {
+        String getPrivacyStatus();
+        Long getTotal();
+    }
+
     @Query("SELECT sp FROM StudentProfile sp JOIN FETCH sp.user u WHERE sp.privacyStatus = 'PUBLIC' AND u.isActive = true")
     List<StudentProfile> findAllPublicActiveWithUser();
 
@@ -22,4 +28,11 @@ public interface StudentProfileRepository extends JpaRepository<StudentProfile, 
     Optional<StudentProfile> findByUser_Id(Long userId);
 
     Page<StudentProfile> findByPrivacyStatusIgnoreCase(String privacyStatus, Pageable pageable);
+
+    @Query("""
+            SELECT sp.privacyStatus AS privacyStatus, COUNT(sp) AS total
+            FROM StudentProfile sp
+            GROUP BY sp.privacyStatus
+            """)
+    List<PrivacyStatusCountProjection> countByPrivacyStatusGrouped();
 }
