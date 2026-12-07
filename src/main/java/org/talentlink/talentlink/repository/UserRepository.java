@@ -7,9 +7,17 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.talentlink.talentlink.entity.User;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
+
+    interface DailyRegistrationProjection {
+        LocalDate getRegDate();
+        Long getTotal();
+    }
 
     Optional<User> findByEmailIgnoreCase(String email);
 
@@ -28,4 +36,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("isActive") Boolean isActive,
             Pageable pageable
     );
+
+    @Query("""
+            SELECT CAST(u.createdAt AS LocalDate) AS regDate, COUNT(u) AS total
+            FROM User u
+            WHERE u.createdAt >= :since
+            GROUP BY CAST(u.createdAt AS LocalDate)
+            ORDER BY CAST(u.createdAt AS LocalDate) ASC
+            """)
+    List<DailyRegistrationProjection> countDailyRegistrationsSince(@Param("since") LocalDateTime since);
 }
