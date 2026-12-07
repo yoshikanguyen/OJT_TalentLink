@@ -5,6 +5,7 @@
     <title>Yêu cầu phỏng vấn của tôi - Sinh viên</title>
 </head>
 <body>
+<div th:replace="~{fragments/student-nav :: studentNav('requests')}"></div>
 <h1>Yêu cầu phỏng vấn được chuyển đến</h1>
 
 <div th:if="${successMessage}" th:text="${successMessage}"></div>

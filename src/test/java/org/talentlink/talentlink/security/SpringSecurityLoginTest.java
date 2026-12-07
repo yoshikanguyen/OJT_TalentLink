@@ -79,7 +79,7 @@ class SpringSecurityLoginTest {
                         .param("email", "student@talentlink.edu.vn")
                         .param("password", "Secret123!"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/me/home"));
+                .andExpect(redirectedUrl("/me/profile"));
     }
 
     @Test

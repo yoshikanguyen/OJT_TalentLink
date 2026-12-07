@@ -5,6 +5,7 @@
     <title>Dự án cá nhân</title>
 </head>
 <body>
+<div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
 <h1>Dự án cá nhân</h1>
 <p>Số lượng dự án: <strong th:text="${projectCount}">0</strong> / <span th:text="${maxProjects}">20</span></p>
 

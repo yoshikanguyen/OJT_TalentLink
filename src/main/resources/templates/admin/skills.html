@@ -5,6 +5,8 @@
     <title>Quản trị danh mục kỹ năng</title>
 </head>
 <body>
+<div th:replace="~{fragments/admin-nav :: adminNav('skills')}"></div>
+
 <h1>Quản trị danh mục kỹ năng</h1>
 
 <p th:if="${successMessage}" th:text="${successMessage}"></p>
@@ -12,6 +14,8 @@
 
 <h2>Thêm kỹ năng mới</h2>
 <form th:action="@{/admin/skills/create}" method="post">
+    <input th:if="${_csrf != null}" type="hidden"
+           th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
     <label for="name">Tên kỹ năng:</label>
     <input id="name" name="name" type="text" maxlength="100" required>
 
@@ -36,24 +40,29 @@
     <tr th:each="skill : ${skills}">
         <td th:text="${skill.id}">1</td>
         <td>
-            <form th:id="${'update-form-' + skill.id}"
-                  th:action="@{/admin/skills/{id}/update(id=${skill.id})}"
-                  method="post">
-                <input name="name" type="text" maxlength="100"
-                       th:value="${skill.name}" required>
-            </form>
+            <input name="name" type="text" maxlength="100"
+                   th:form="${'update-form-' + skill.id}"
+                   th:value="${skill.name}" required>
         </td>
         <td>
             <input name="category" type="text" maxlength="50"
+                   th:form="${'update-form-' + skill.id}"
                    th:value="${skill.category}">
-            </form>
         </td>
         <td th:text="${skill.isActive} ? 'Đang hoạt động' : 'Đang ẩn'">Đang hoạt động</td>
         <td>
-            <button type="submit" th:form="${'update-form-' + skill.id}">Lưu</button>
+            <form th:id="${'update-form-' + skill.id}"
+                  th:action="@{/admin/skills/{id}/update(id=${skill.id})}"
+                  method="post" style="display:inline;">
+                <input th:if="${_csrf != null}" type="hidden"
+                       th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit">Lưu</button>
+            </form>
 
             <form th:action="@{/admin/skills/{id}/toggle-active(id=${skill.id})}"
                   method="post" style="display:inline;">
+                <input th:if="${_csrf != null}" type="hidden"
+                       th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <button type="submit"
                         th:text="${skill.isActive} ? 'Ẩn' : 'Hiện'">Ẩn</button>
             </form>

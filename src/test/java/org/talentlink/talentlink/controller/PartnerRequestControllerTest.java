@@ -21,6 +21,7 @@ import org.talentlink.talentlink.entity.enums.RequestStatus;
 import org.talentlink.talentlink.exception.DuplicateActiveRequestException;
 import org.talentlink.talentlink.repository.UserRepository;
 import org.talentlink.talentlink.service.PartnerRequestService;
+import org.talentlink.talentlink.service.NotificationService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -53,6 +54,9 @@ class PartnerRequestControllerTest {
 
     @MockitoBean
     private UserRepository userRepository;
+
+    @MockitoBean
+    private NotificationService notificationService;
 
     private User partnerUser;
 

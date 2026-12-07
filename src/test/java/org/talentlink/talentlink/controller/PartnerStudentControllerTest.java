@@ -5,6 +5,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.talentlink.talentlink.repository.UserRepository;
+import org.talentlink.talentlink.service.NotificationService;
 import org.springframework.test.web.servlet.MockMvc;
 import org.talentlink.talentlink.entity.StudentProfile;
 import org.talentlink.talentlink.entity.User;
@@ -30,6 +32,12 @@ class PartnerStudentControllerTest {
 
     @MockitoBean
     private StudentCertificateService studentCertificateService;
+
+    @MockitoBean
+    private NotificationService notificationService;
+
+    @MockitoBean
+    private UserRepository userRepository;
 
     @Test
     void listPublicStudents_shouldRenderPartnerStudentsView() throws Exception {

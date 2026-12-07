@@ -24,6 +24,7 @@
     </style>
 </head>
 <body>
+<div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
 <h1>Chứng chỉ và file minh chứng</h1>
 
 <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
