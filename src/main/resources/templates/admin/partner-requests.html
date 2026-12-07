@@ -5,6 +5,7 @@
     <title>Quản lý yêu cầu phỏng vấn - Admin</title>
 </head>
 <body>
+<div th:replace="~{fragments/admin-nav :: adminNav('requests')}"></div>
 <h1>Quản lý yêu cầu phỏng vấn (Partner → Admin → Student)</h1>
 
 <div th:if="${successMessage}" th:text="${successMessage}"></div>
@@ -39,7 +40,7 @@
     </tr>
     </thead>
     <tbody>
-    <tr th:if="${requestPage == null or requestPage.empty}">
+    <tr th:if="${requestPage == null or requestPage.isEmpty()}">
         <td colspan="9">Không có yêu cầu nào.</td>
     </tr>
     <tr th:each="req : ${requestPage.content}">

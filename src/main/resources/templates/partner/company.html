@@ -21,6 +21,8 @@
     </style>
 </head>
 <body>
+<div th:replace="~{fragments/partner-nav :: partnerNav('company')}"></div>
+
 <div class="top-bar">
     <h1>Thông tin công ty</h1>
     <a th:href="@{/}" style="text-decoration: none; color: #1565c0; font-size: 0.9rem;">← Trang chủ</a>
@@ -28,6 +30,11 @@
 
 <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
 <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+
+<a th:href="@{/partner/company}"
+   th:style="${activeTab == 'company'} ? 'color: #93c5fd; text-decoration: none; font-weight: 600;' : 'color: #e5e7eb; text-decoration: none;'">
+    Hồ sơ công ty
+</a>
 
 <div class="card">
     <div class="logo-box">

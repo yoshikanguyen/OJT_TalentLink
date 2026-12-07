@@ -8,6 +8,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.talentlink.talentlink.dto.StudentProjectForm;
 import org.talentlink.talentlink.entity.StudentProject;
+import org.talentlink.talentlink.repository.UserRepository;
+import org.talentlink.talentlink.service.NotificationService;
 import org.talentlink.talentlink.service.ProfileService;
 import org.talentlink.talentlink.service.StudentProjectService;
 
@@ -33,6 +35,12 @@ class StudentProjectControllerTest {
 
     @MockitoBean
     private ProfileService profileService;
+
+    @MockitoBean
+    private NotificationService notificationService;
+
+    @MockitoBean
+    private UserRepository userRepository;
 
     private static final Long STUDENT_ID = 10L;
 

@@ -17,6 +17,10 @@ public class StudentRegistrationService {
     private final UserRepository userRepository;
     private final StudentProfileRepository studentProfileRepository;
     private final PasswordEncoder passwordEncoder;
+    private String generateStudentCode(Long userId) {
+        String suffix = java.util.UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        return "STU-" + userId + "-" + suffix;
+    }
 
     public StudentRegistrationService(
             UserRepository userRepository,

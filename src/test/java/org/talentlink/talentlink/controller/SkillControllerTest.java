@@ -1,11 +1,13 @@
 package org.talentlink.talentlink.controller;
 
 import org.talentlink.talentlink.entity.Skill;
+import org.talentlink.talentlink.repository.UserRepository;
 import org.talentlink.talentlink.service.SkillService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.talentlink.talentlink.service.NotificationService;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -26,6 +28,12 @@ class SkillControllerTest {
 
     @MockitoBean
     private SkillService skillService;
+
+    @MockitoBean
+    private NotificationService notificationService;
+
+    @MockitoBean
+    private UserRepository userRepository;
 
     @Test
     void listSkills_shouldRenderAdminSkillsView() throws Exception {

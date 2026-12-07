@@ -5,6 +5,9 @@
   <title th:text="${isEdit} ? 'Sửa học vấn' : 'Thêm học vấn'">Học vấn</title>
 </head>
 <body>
+<header style="display: flex; justify-content: flex-end; align-items: center; padding: 10px 16px;">
+  <div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
+</header>
 <main>
   <h1 th:text="${isEdit} ? 'Sửa thông tin học vấn' : 'Thêm thông tin học vấn'">Học vấn</h1>
   <p>Tài khoản: <strong th:text="${userEmail}"></strong></p>

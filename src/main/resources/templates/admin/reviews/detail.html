@@ -33,6 +33,7 @@
     </style>
 </head>
 <body>
+<div th:replace="~{fragments/admin-nav :: adminNav('reviews')}"></div>
 <div class="top-bar">
     <h1>Chi tiết hồ sơ #<span th:text="${profile.id}">1</span></h1>
     <a th:href="@{/admin/reviews}" style="text-decoration: none; color: #1565c0; font-size: 0.9rem;">← Danh sách chờ duyệt</a>

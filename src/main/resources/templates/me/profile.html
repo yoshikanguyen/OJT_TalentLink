@@ -121,6 +121,7 @@
     </style>
 </head>
 <body>
+<div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
 <h1>Hồ sơ của tôi</h1>
 <p class="readonly-info">Tài khoản đăng nhập: <strong th:text="${userEmail}">email@example.com</strong></p>
 
