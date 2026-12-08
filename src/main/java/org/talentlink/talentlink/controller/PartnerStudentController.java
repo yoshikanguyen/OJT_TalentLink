@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 import org.talentlink.talentlink.service.PartnerStudentProfileService;
+import org.talentlink.talentlink.service.ProfilePdfExportService;
 import org.talentlink.talentlink.service.StudentCertificateService;
 import org.talentlink.talentlink.service.StudentSkillService;
 
@@ -30,6 +31,7 @@ public class PartnerStudentController {
 
     private final PartnerStudentProfileService partnerStudentProfileService;
     private final StudentCertificateService studentCertificateService;
+    private final ProfilePdfExportService profilePdfExportService;
 
     @GetMapping("/students")
     public String listPublicStudents(Model model) {
@@ -77,5 +79,14 @@ public class PartnerStudentController {
                 .contentType(mediaType)
                 .header(HttpHeaders.CONTENT_DISPOSITION, dispositionType + "; filename*=UTF-8''" + encodedName)
                 .body(resource);
+    }
+
+    @GetMapping("/students/{id}/pdf")
+    public ResponseEntity<byte[]> downloadStudentProfilePdf(@PathVariable("id") Long id) {
+        byte[] pdfBytes = profilePdfExportService.exportStudentProfilePdf(id, false);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"student-profile-" + id + ".pdf\"")
+                .body(pdfBytes);
     }
 }

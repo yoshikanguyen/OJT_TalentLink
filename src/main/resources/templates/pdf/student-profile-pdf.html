@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <title th:text="'Hồ sơ - ' + ${fullName}">Hồ sơ PDF</title>
+    <style th:inline="css">
+        @page {
+            size: A4;
+            margin: 10mm 12mm;
+        }
+
+        @font-face {
+            font-family: 'NotoSansVN';
+            src: url(/*[[${fontUri}]]*/ '') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'NotoSansVN';
+            src: url(/*[[${fontBoldUri}]]*/ '') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        body {
+            font-family: 'NotoSansVN', sans-serif;
+            font-size: 9pt;
+            line-height: 1.35;
+            color: #1f2937;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            font-size: 15pt;
+            font-weight: 700;
+            margin: 0 0 3px 0;
+            color: #111827;
+        }
+
+        h2 {
+            font-size: 10.5pt;
+            font-weight: 700;
+            margin: 8px 0 4px 0;
+            padding-bottom: 2px;
+            border-bottom: 1px solid #d1d5db;
+            color: #111827;
+            page-break-after: avoid;
+        }
+
+        .meta {
+            font-size: 8.5pt;
+            color: #4b5563;
+            margin-bottom: 4px;
+        }
+
+        .item {
+            margin-bottom: 5px;
+            page-break-inside: avoid;
+        }
+
+        .item-title {
+            font-weight: 700;
+        }
+
+        .muted {
+            color: #6b7280;
+            font-size: 8.5pt;
+        }
+    </style>
+</head>
+<body>
+<h1 th:text="${fullName}">Họ và tên</h1>
+
+<div class="meta"
+     th:if="${(desiredPosition != null and !#strings.isEmpty(desiredPosition)) or (desiredLocation != null and !#strings.isEmpty(desiredLocation))}">
+        <span th:if="${desiredPosition != null and !#strings.isEmpty(desiredPosition)}"
+              th:text="'Vị trí mong muốn: ' + ${desiredPosition}"></span>
+    <span th:if="${desiredPosition != null and !#strings.isEmpty(desiredPosition) and desiredLocation != null and !#strings.isEmpty(desiredLocation)}"> | </span>
+    <span th:if="${desiredLocation != null and !#strings.isEmpty(desiredLocation)}"
+          th:text="'Địa điểm: ' + ${desiredLocation}"></span>
+</div>
+
+<div class="meta"
+     th:if="${includeContact and ((email != null and !#strings.isEmpty(email)) or (phone != null and !#strings.isEmpty(phone)))}">
+        <span th:if="${email != null and !#strings.isEmpty(email)}"
+              th:text="'Email: ' + ${email}"></span>
+    <span th:if="${email != null and !#strings.isEmpty(email) and phone != null and !#strings.isEmpty(phone)}"> | </span>
+    <span th:if="${phone != null and !#strings.isEmpty(phone)}"
+          th:text="'Điện thoại: ' + ${phone}"></span>
+</div>
+
+<section th:if="${bio != null and !#strings.isEmpty(bio)}">
+    <h2>Giới thiệu</h2>
+    <p style="margin: 0;" th:text="${bio}"></p>
+</section>
+
+<section th:if="${educations != null and !#lists.isEmpty(educations)}">
+    <h2>Học vấn</h2>
+    <div class="item" th:each="edu : ${educations}">
+        <div class="item-title" th:text="${edu.schoolName}">Trường</div>
+        <div class="muted" th:text="${edu.major}">Chuyên ngành</div>
+    </div>
+</section>
+
+<section th:if="${projects != null and !#lists.isEmpty(projects)}">
+    <h2>Dự án tiêu biểu</h2>
+    <div class="item" th:each="proj : ${projects}">
+        <div class="item-title" th:text="${proj.projectName}">Tên dự án</div>
+        <div class="muted" th:text="${proj.technologies}">Công nghệ</div>
+        <div th:if="${proj.description != null and !#strings.isEmpty(proj.description)}"
+             th:text="${#strings.abbreviate(proj.description, 220)}">Mô tả</div>
+    </div>
+</section>
+
+<section th:if="${certificates != null and !#lists.isEmpty(certificates)}">
+    <h2>Chứng chỉ</h2>
+    <div class="item" th:each="cert : ${certificates}">
+        <span class="item-title" th:text="${cert.title}">Chứng chỉ</span>
+        <span class="muted" th:if="${cert.issuer != null and !#strings.isEmpty(cert.issuer)}"
+              th:text="' - ' + ${cert.issuer}"></span>
+    </div>
+</section>
+</body>
+</html>
