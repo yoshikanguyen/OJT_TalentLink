@@ -155,4 +155,26 @@ class AdminReviewServiceTest {
 
         verify(profileReviewLogRepository, never()).save(any());
     }
+
+    @Test
+    void approveProfile_whenNotPendingReview_shouldThrowIllegalStateAndNotSaveLog() {
+        User admin = new User();
+        admin.setId(99L);
+        admin.setEmail("admin@talentlink.org");
+
+        StudentProfile profile = new StudentProfile();
+        profile.setId(10L);
+        profile.setPrivacyStatus("PUBLIC");
+
+        when(profileService.getCurrentUserByEmail("admin@talentlink.org")).thenReturn(admin);
+        when(studentProfileRepository.findById(10L)).thenReturn(Optional.of(profile));
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> adminReviewService.approveProfile(10L, "admin@talentlink.org")
+        );
+
+        verify(studentProfileRepository, never()).save(any());
+        verify(profileReviewLogRepository, never()).save(any());
+    }
 }

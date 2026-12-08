@@ -208,4 +208,25 @@ class PartnerShortlistServiceTest {
 
         verify(partnerShortlistRepository).delete(existing);
     }
+
+    @Test
+    void updateNote_whenNotInShortlist_shouldThrow404() {
+        when(profileService.getCurrentUserByEmail("partner@company.vn")).thenReturn(partnerUser);
+        when(partnerShortlistRepository.findByPartnerUser_IdAndStudentProfile_Id(200L, 10L))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> partnerShortlistService.updateNote(10L, "Ghi chú mới", "partner@company.vn")
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verify(partnerShortlistRepository, never()).save(any());
+    }
+
+    @Test
+    void getShortlistedProfileIds_whenEmailBlank_shouldReturnEmptySet() {
+        assertTrue(partnerShortlistService.getShortlistedProfileIds("  ").isEmpty());
+        verifyNoInteractions(partnerShortlistRepository);
+    }
 }

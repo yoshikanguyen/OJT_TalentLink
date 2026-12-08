@@ -103,11 +103,72 @@ class NotificationServiceTest {
     }
 
     @Test
+    void markAsReadAndGetTarget_whenOwnerAndUnread_shouldMarkReadAndSave() {
+        Notification notification = new Notification();
+        notification.setId(5L);
+        notification.setIsRead(false);
+        notification.setTargetUrl("/student/my-requests");
+
+        when(notificationRepository.findByIdAndRecipientUser_Id(5L, 20L))
+                .thenReturn(Optional.of(notification));
+        when(notificationRepository.save(any(Notification.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Notification result = notificationService.markAsReadAndGetTarget(5L, 20L);
+
+        assertTrue(Boolean.TRUE.equals(result.getIsRead()));
+        assertNotNull(result.getReadAt());
+        assertEquals("/student/my-requests", result.getTargetUrl());
+        verify(notificationRepository).save(notification);
+    }
+
+    @Test
+    void markAsReadAndGetTarget_whenNotOwnerOrMissing_shouldThrowIllegalArgument() {
+        when(notificationRepository.findByIdAndRecipientUser_Id(5L, 999L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> notificationService.markAsReadAndGetTarget(5L, 999L));
+
+        verify(notificationRepository, never()).save(any());
+    }
+
+    @Test
     void markAllAsRead_shouldDelegateToRepository() {
         when(notificationRepository.markAllAsReadByUserId(eq(20L), any())).thenReturn(3);
 
         int updated = notificationService.markAllAsRead(20L);
 
         assertEquals(3, updated);
+        verify(notificationRepository).markAllAsReadByUserId(eq(20L), any());
+    }
+
+    @Test
+    void notifyNewInterviewRequest_shouldCreateNotificationForStudentUser() {
+        User studentUser = new User();
+        studentUser.setId(30L);
+
+        StudentProfile profile = new StudentProfile();
+        profile.setId(12L);
+        profile.setUser(studentUser);
+
+        PartnerRequest request = new PartnerRequest();
+        request.setId(77L);
+        request.setPosition("Fullstack Engineer");
+        request.setStudentProfile(profile);
+
+        when(userRepository.findById(30L)).thenReturn(Optional.of(studentUser));
+        when(notificationRepository.save(any(Notification.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        notificationService.notifyNewInterviewRequest(request);
+
+        verify(notificationRepository).save(any(Notification.class));
+    }
+
+    @Test
+    void notifyProfileApproved_whenRecipientMissing_shouldThrowIllegalArgument() {
+        when(userRepository.findById(888L)).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> notificationService.notifyProfileApproved(888L, "OK"));
     }
 }

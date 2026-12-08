@@ -22,9 +22,11 @@ import org.talentlink.talentlink.exception.DuplicateActiveRequestException;
 import org.talentlink.talentlink.repository.PartnerRequestRepository;
 import org.talentlink.talentlink.repository.StudentProfileRepository;
 import org.talentlink.talentlink.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -346,5 +348,139 @@ class PartnerRequestServiceTest {
 
         assertEquals(1, result.getTotalElements());
         verify(partnerRequestRepository).findAllByOrderByCreatedAtDesc(pageable);
+    }
+
+    @Test
+    void createRequest_whenValidAndNoActiveRequest_shouldCreatePendingRequest() {
+        Long partnerId = 2L;
+        Long studentProfileId = 10L;
+        LocalDateTime futureTime = LocalDateTime.now().plusDays(2);
+
+        CreatePartnerRequestForm form = new CreatePartnerRequestForm();
+        form.setPosition("  Backend Java Developer  ");
+        form.setProposedAt(futureTime);
+        form.setNote("  Phỏng vấn vòng 1  ");
+
+        User partner = new User();
+        partner.setId(partnerId);
+
+        StudentProfile profile = new StudentProfile();
+        profile.setId(studentProfileId);
+
+        when(partnerRequestRepository.existsByPartnerUser_IdAndStudentProfile_IdAndStatusIn(
+                eq(partnerId), eq(studentProfileId), any())).thenReturn(false);
+        when(userRepository.findById(partnerId)).thenReturn(Optional.of(partner));
+        when(studentProfileRepository.findById(studentProfileId)).thenReturn(Optional.of(profile));
+        when(partnerRequestRepository.save(any(PartnerRequest.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        PartnerRequest created = partnerRequestService.createRequest(partnerId, studentProfileId, form);
+
+        assertNotNull(created);
+        assertEquals(RequestStatus.PENDING, created.getStatus());
+        assertEquals("Backend Java Developer", created.getPosition());
+        assertEquals("Phỏng vấn vòng 1", created.getNote());
+        verify(partnerRequestRepository).save(any(PartnerRequest.class));
+    }
+
+    @Test
+    void createRequest_whenDuplicateActiveRequest_shouldThrowDuplicateException() {
+        Long partnerId = 2L;
+        Long studentProfileId = 10L;
+
+        CreatePartnerRequestForm form = new CreatePartnerRequestForm();
+        form.setPosition("BrSE");
+        form.setProposedAt(LocalDateTime.now().plusDays(1));
+
+        when(partnerRequestRepository.existsByPartnerUser_IdAndStudentProfile_IdAndStatusIn(
+                eq(partnerId), eq(studentProfileId), any())).thenReturn(true);
+
+        assertThrows(DuplicateActiveRequestException.class,
+                () -> partnerRequestService.createRequest(partnerId, studentProfileId, form));
+
+        verify(partnerRequestRepository, never()).save(any());
+    }
+
+    @Test
+    void forwardToStudent_whenInvalidStatus_shouldThrowIllegalState() {
+        PartnerRequest request = new PartnerRequest();
+        request.setId(100L);
+        request.setStatus(RequestStatus.ACCEPTED);
+
+        when(partnerRequestRepository.findById(100L)).thenReturn(Optional.of(request));
+
+        assertThrows(IllegalStateException.class,
+                () -> partnerRequestService.forwardToStudent(100L, 1L));
+
+        verify(partnerRequestRepository, never()).save(any());
+    }
+
+    @Test
+    void acceptByStudent_whenNotOwner_shouldThrowAccessDenied() {
+        StudentProfile ownerProfile = new StudentProfile();
+        ownerProfile.setId(10L);
+
+        PartnerRequest request = new PartnerRequest();
+        request.setId(100L);
+        request.setStatus(RequestStatus.FORWARDED);
+        request.setStudentProfile(ownerProfile);
+
+        when(partnerRequestRepository.findById(100L)).thenReturn(Optional.of(request));
+
+        assertThrows(AccessDeniedException.class,
+                () -> partnerRequestService.acceptByStudent(100L, 999L, null));
+
+        verify(partnerRequestRepository, never()).save(any());
+    }
+
+    @Test
+    void acceptByStudent_whenStatusIsNotForwarded_shouldThrowIllegalState() {
+        StudentProfile profile = new StudentProfile();
+        profile.setId(10L);
+
+        PartnerRequest request = new PartnerRequest();
+        request.setId(100L);
+        request.setStatus(RequestStatus.REJECTED);
+        request.setStudentProfile(profile);
+
+        when(partnerRequestRepository.findById(100L)).thenReturn(Optional.of(request));
+
+        assertThrows(IllegalStateException.class,
+                () -> partnerRequestService.acceptByStudent(100L, 10L, null));
+    }
+
+    @Test
+    void rejectByStudent_whenReasonBlank_shouldThrowIllegalArgument() {
+        StudentProfile profile = new StudentProfile();
+        profile.setId(10L);
+
+        PartnerRequest request = new PartnerRequest();
+        request.setId(100L);
+        request.setStatus(RequestStatus.FORWARDED);
+        request.setStudentProfile(profile);
+
+        when(partnerRequestRepository.findById(100L)).thenReturn(Optional.of(request));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> partnerRequestService.rejectByStudent(100L, 10L, "   "));
+    }
+
+    @Test
+    void cancelByAdmin_whenAlreadyCancelled_shouldThrowIllegalState() {
+        PartnerRequest request = new PartnerRequest();
+        request.setId(100L);
+        request.setStatus(RequestStatus.CANCELLED);
+
+        when(partnerRequestRepository.findById(100L)).thenReturn(Optional.of(request));
+
+        assertThrows(IllegalStateException.class,
+                () -> partnerRequestService.cancelByAdmin(100L, "Hủy lại"));
+    }
+
+    @Test
+    void forwardToStudent_whenRequestMissing_shouldThrowNoSuchElement() {
+        when(partnerRequestRepository.findById(404L)).thenReturn(Optional.empty());
+
+        assertThrows(NoSuchElementException.class,
+                () -> partnerRequestService.forwardToStudent(404L, 1L));
     }
 }
