@@ -27,9 +27,9 @@ public class RoleMappingHelper {
 
     public String resolveHomeUrl(Long roleId) {
         return switch (roleId != null ? roleId.intValue() : -1) {
-            case 1 -> "/admin/dashboard";
+            case 1 -> "/admin";
             case 2 -> "/me/profile";
-            case 3 -> "/partner/dashboard";
+            case 3 -> "/partner/candidates";
             default -> "/";
         };
     }

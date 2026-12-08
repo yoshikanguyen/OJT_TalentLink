@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8" />
-    <title th:text="'Hồ sơ - ' + ${fullName}">Hồ sơ PDF</title>
+    <title th:text="'Hồ sơ - ' + ${fullName}">Hồ sơ sinh viên PDF</title>
     <style th:inline="css">
         @page {
             size: A4;
@@ -23,13 +23,25 @@
             font-style: normal;
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'NotoSansVN', sans-serif;
             font-size: 9pt;
-            line-height: 1.35;
+            line-height: 1.38;
             color: #1f2937;
             margin: 0;
             padding: 0;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
+        .header-box {
+            border-bottom: 1.5px solid #e5e7eb;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         h1 {
@@ -42,7 +54,7 @@
         h2 {
             font-size: 10.5pt;
             font-weight: 700;
-            margin: 8px 0 4px 0;
+            margin: 9px 0 4px 0;
             padding-bottom: 2px;
             border-bottom: 1px solid #d1d5db;
             color: #111827;
@@ -52,48 +64,63 @@
         .meta {
             font-size: 8.5pt;
             color: #4b5563;
-            margin-bottom: 4px;
+            margin-top: 2px;
         }
 
         .item {
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             page-break-inside: avoid;
         }
 
         .item-title {
             font-weight: 700;
+            color: #111827;
+        }
+
+        .item-desc {
+            margin-top: 2px;
+            color: #374151;
         }
 
         .muted {
             color: #6b7280;
             font-size: 8.5pt;
         }
+
+        .sep {
+            color: #9ca3af;
+            padding: 0 4px;
+        }
     </style>
 </head>
 <body>
-<h1 th:text="${fullName}">Họ và tên</h1>
+<div class="header-box">
+    <h1 th:text="${fullName}">Họ và tên</h1>
 
-<div class="meta"
-     th:if="${(desiredPosition != null and !#strings.isEmpty(desiredPosition)) or (desiredLocation != null and !#strings.isEmpty(desiredLocation))}">
+    <div class="meta"
+         th:if="${(desiredPosition != null and !#strings.isEmpty(desiredPosition)) or (desiredLocation != null and !#strings.isEmpty(desiredLocation))}">
         <span th:if="${desiredPosition != null and !#strings.isEmpty(desiredPosition)}"
               th:text="'Vị trí mong muốn: ' + ${desiredPosition}"></span>
-    <span th:if="${desiredPosition != null and !#strings.isEmpty(desiredPosition) and desiredLocation != null and !#strings.isEmpty(desiredLocation)}"> | </span>
-    <span th:if="${desiredLocation != null and !#strings.isEmpty(desiredLocation)}"
-          th:text="'Địa điểm: ' + ${desiredLocation}"></span>
-</div>
+        <span class="sep"
+              th:if="${desiredPosition != null and !#strings.isEmpty(desiredPosition) and desiredLocation != null and !#strings.isEmpty(desiredLocation)}">|</span>
+        <span th:if="${desiredLocation != null and !#strings.isEmpty(desiredLocation)}"
+              th:text="'Địa điểm: ' + ${desiredLocation}"></span>
+    </div>
 
-<div class="meta"
-     th:if="${includeContact and ((email != null and !#strings.isEmpty(email)) or (phone != null and !#strings.isEmpty(phone)))}">
+    <div class="meta"
+         th:if="${includeContact and ((email != null and !#strings.isEmpty(email)) or (phone != null and !#strings.isEmpty(phone)))}">
         <span th:if="${email != null and !#strings.isEmpty(email)}"
               th:text="'Email: ' + ${email}"></span>
-    <span th:if="${email != null and !#strings.isEmpty(email) and phone != null and !#strings.isEmpty(phone)}"> | </span>
-    <span th:if="${phone != null and !#strings.isEmpty(phone)}"
-          th:text="'Điện thoại: ' + ${phone}"></span>
+        <span class="sep"
+              th:if="${email != null and !#strings.isEmpty(email) and phone != null and !#strings.isEmpty(phone)}">|</span>
+        <span th:if="${phone != null and !#strings.isEmpty(phone)}"
+              th:text="'Điện thoại: ' + ${phone}"></span>
+    </div>
 </div>
 
 <section th:if="${bio != null and !#strings.isEmpty(bio)}">
     <h2>Giới thiệu</h2>
-    <p style="margin: 0;" th:text="${bio}"></p>
+    <p class="item-desc" style="margin: 0;" th:text="${bio}">Giới thiệu bản thân</p>
 </section>
 
 <section th:if="${educations != null and !#lists.isEmpty(educations)}">
@@ -108,8 +135,11 @@
     <h2>Dự án tiêu biểu</h2>
     <div class="item" th:each="proj : ${projects}">
         <div class="item-title" th:text="${proj.projectName}">Tên dự án</div>
-        <div class="muted" th:text="${proj.technologies}">Công nghệ</div>
-        <div th:if="${proj.description != null and !#strings.isEmpty(proj.description)}"
+        <div class="muted"
+             th:if="${proj.technologies != null and !#strings.isEmpty(proj.technologies)}"
+             th:text="'Công nghệ: ' + ${proj.technologies}">Công nghệ</div>
+        <div class="item-desc"
+             th:if="${proj.description != null and !#strings.isEmpty(proj.description)}"
              th:text="${#strings.abbreviate(proj.description, 220)}">Mô tả</div>
     </div>
 </section>

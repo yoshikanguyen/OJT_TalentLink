@@ -1,17 +1,15 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
 <a th:fragment="bell"
    th:href="@{/notifications}"
-   class="btn btn-outline-secondary position-relative d-inline-flex align-items-center"
-   aria-label="Thông báo"
-   style="position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; color: #111; text-decoration: none; font-size: 0.9rem; font-weight: 500;">
-    <span>🔔</span>
+   class="btn btn-outline-secondary btn-sm position-relative d-inline-flex align-items-center gap-1 px-3 py-2 text-nowrap"
+   aria-label="Thông báo">
+    <span aria-hidden="true">🔔</span>
     <span>Thông báo</span>
     <span th:if="${unreadNotificationCount != null && unreadNotificationCount > 0}"
           class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-          th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}"
-          style="position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; line-height: 1;"></span>
+          th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}"></span>
 </a>
 </body>
 </html>

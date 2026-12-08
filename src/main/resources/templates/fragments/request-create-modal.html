@@ -1,46 +1,63 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="requestCreateModal(candidate, requestForm, requestModes, openRequestModal, requestErrorMessage)">
     <style>
         .tl-popup-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.52);
+            background: rgba(15, 23, 42, 0.55);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 1055;
-            padding: 16px;
+            padding: 12px;
+            overflow-y: auto;
         }
         .tl-popup-overlay.is-open {
             display: flex;
         }
         .tl-popup-card {
             background: #ffffff;
-            border-radius: 12px;
+            border-radius: 14px;
             width: 100%;
-            max-width: 500px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+            max-width: 520px;
+            max-height: calc(100vh - 24px);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.25);
             overflow: hidden;
+        }
+        .tl-popup-form {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            max-height: 100%;
         }
         .tl-popup-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 16px 20px;
-            border-bottom: 1px solid #e9ecef;
+            padding: 14px 18px;
+            border-bottom: 1px solid #e5e7eb;
+            flex-shrink: 0;
         }
         .tl-popup-body {
-            padding: 18px 20px;
+            padding: 16px 18px;
+            overflow-y: auto;
         }
         .tl-popup-footer {
             display: flex;
+            flex-wrap: wrap;
             justify-content: flex-end;
-            gap: 10px;
-            padding: 14px 20px;
-            border-top: 1px solid #e9ecef;
-            background: #f8f9fa;
+            gap: 8px;
+            padding: 12px 18px;
+            border-top: 1px solid #e5e7eb;
+            background: #f8fafc;
+            flex-shrink: 0;
+        }
+        @media (max-width: 480px) {
+            .tl-popup-footer .btn { flex: 1 1 auto; min-height: 42px; }
         }
     </style>
 
@@ -49,37 +66,39 @@
          th:classappend="${openRequestModal} ? ' is-open' : ''"
          onclick="handleRequestBackdropClick(event)">
         <div class="tl-popup-card" onclick="event.stopPropagation()">
-            <form th:action="@{/partner/candidates/{id}/requests(id=${candidate.id})}"
+            <form class="tl-popup-form"
+                  th:action="@{/partner/candidates/{id}/requests(id=${candidate.id})}"
                   th:object="${requestForm}"
                   method="post">
                 <div class="tl-popup-header">
-                    <h5 class="mb-0 fw-semibold">Gửi yêu cầu phỏng vấn</h5>
+                    <h2 class="h5 mb-0 fw-bold">Gửi yêu cầu phỏng vấn</h2>
                     <button type="button"
                             class="btn-close"
-                            aria-label="Đóng"
+                            aria-label="Đóng cửa sổ"
                             onclick="closePartnerRequestPopup()"></button>
                 </div>
 
                 <div class="tl-popup-body">
                     <div th:if="${requestErrorMessage}"
                          class="alert alert-danger py-2 mb-3"
+                         role="alert"
                          th:text="${requestErrorMessage}"></div>
 
                     <div class="mb-3">
-                        <label for="position" class="form-label">Vị trí tuyển dụng <span class="text-danger">*</span></label>
+                        <label for="position" class="form-label fw-semibold">Vị trí tuyển dụng <span class="text-danger">*</span></label>
                         <input type="text"
                                id="position"
                                class="form-control"
                                th:field="*{position}"
                                th:classappend="${#fields.hasErrors('position')} ? ' is-invalid' : ''"
-                               placeholder="Ví dụ: Backend Java Intern"
+                               placeholder="Ví dụ: Lập trình viên Backend Java"
                                maxlength="150"
                                required>
                         <div class="invalid-feedback" th:errors="*{position}"></div>
                     </div>
 
                     <div class="mb-3">
-                        <label for="mode" class="form-label">Hình thức <span class="text-danger">*</span></label>
+                        <label for="mode" class="form-label fw-semibold">Hình thức phỏng vấn <span class="text-danger">*</span></label>
                         <select id="mode"
                                 class="form-select"
                                 th:field="*{mode}"
@@ -94,7 +113,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="proposedAt" class="form-label">Thời gian đề xuất <span class="text-danger">*</span></label>
+                        <label for="proposedAt" class="form-label fw-semibold">Thời gian đề xuất <span class="text-danger">*</span></label>
                         <input type="datetime-local"
                                id="proposedAt"
                                class="form-control"
@@ -105,13 +124,13 @@
                     </div>
 
                     <div class="mb-0">
-                        <label for="note" class="form-label">Ghi chú</label>
+                        <label for="note" class="form-label fw-semibold">Ghi chú</label>
                         <textarea id="note"
                                   class="form-control"
                                   rows="3"
                                   th:field="*{note}"
                                   th:classappend="${#fields.hasErrors('note')} ? ' is-invalid' : ''"
-                                  placeholder="Nội dung trao đổi, địa điểm hoặc link họp dự kiến..."
+                                  placeholder="Nội dung trao đổi, địa điểm hoặc liên kết họp dự kiến..."
                                   maxlength="1000"></textarea>
                         <div class="invalid-feedback" th:errors="*{note}"></div>
                     </div>
@@ -119,7 +138,7 @@
 
                 <div class="tl-popup-footer">
                     <button type="button"
-                            class="btn btn-secondary"
+                            class="btn btn-outline-secondary"
                             onclick="closePartnerRequestPopup()">Hủy</button>
                     <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
                 </div>
