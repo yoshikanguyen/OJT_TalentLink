@@ -18,13 +18,13 @@
             <div th:replace="~{fragments/notification-bell :: bell}"></div>
         </div>
 
-        <form th:action="@{/notifications/read-all}" method="post" class="m-0">
-            <button type="submit"
-                    class="btn btn-sm btn-primary"
-                    th:disabled="${unreadNotificationCount == null || unreadNotificationCount == 0}">
-                Đánh dấu tất cả đã đọc
-            </button>
-        </form>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/profile}" class="btn btn-outline-secondary">Quay lại hồ sơ</a>
+            <a th:href="@{/}" class="btn btn-outline-dark">Trang chủ</a>
+            <form th:action="@{/notifications/read-all}" method="post" class="m-0 d-inline">
+                <button type="submit" class="btn btn-primary">Đánh dấu tất cả đã đọc</button>
+            </form>
+        </div>
     </div>
 
     <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
@@ -52,7 +52,8 @@
                     <span class="badge"
                           th:classappend="${!item.isRead} ? ' bg-danger' : ' bg-secondary'"
                           th:text="${!item.isRead} ? 'Chưa đọc' : 'Đã đọc'"></span>
-                    <span class="badge bg-info text-dark" th:text="${item.type.displayName}"></span>
+                    <span class="badge bg-info text-dark"
+                          th:text="${item.type != null ? item.type.displayName : 'Thông báo'}"></span>
                     <strong class="text-break" th:text="${item.title}"></strong>
                 </div>
                 <p class="mb-1 text-break" th:text="${item.message}"></p>

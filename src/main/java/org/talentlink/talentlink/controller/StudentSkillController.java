@@ -6,6 +6,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.talentlink.talentlink.entity.StudentProfile;
+import org.talentlink.talentlink.repository.StudentProfileRepository;
 import org.talentlink.talentlink.security.CustomUserDetails;
 import org.talentlink.talentlink.service.StudentSkillService;
 
@@ -15,6 +17,16 @@ import org.talentlink.talentlink.service.StudentSkillService;
 public class StudentSkillController {
 
     private final StudentSkillService studentSkillService;
+    private final StudentProfileRepository studentProfileRepository;
+
+    private Long resolveCurrentStudentId(CustomUserDetails currentUser) {
+        if (currentUser == null) {
+            throw new IllegalStateException("Chưa xác thực người dùng.");
+        }
+        return studentProfileRepository.findByUser_Id(currentUser.getUserId())
+                .map(StudentProfile::getId)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ sinh viên."));
+    }
 
     @GetMapping
     public String mySkillsPage(@AuthenticationPrincipal CustomUserDetails currentUser,
@@ -71,16 +83,5 @@ public class StudentSkillController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/student/skills";
-    }
-
-    /**
-     * TODO: Nối với StudentProfileRepository theo userId / email của currentUser
-     * để lấy đúng student_profiles.id của sinh viên đang đăng nhập.
-     */
-    private Long resolveCurrentStudentId(CustomUserDetails currentUser) {
-        if (currentUser == null) {
-            throw new IllegalStateException("Chưa xác thực người dùng.");
-        }
-        return currentUser.getUserId();
     }
 }

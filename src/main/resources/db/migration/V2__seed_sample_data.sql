@@ -5,30 +5,29 @@ INSERT INTO roles (id, code, name) VALUES
                                        (3, 'STUDENT', 'Sinh viên');
 
 -- 2. Bảng users (1 admin + 3 đối tác + 15 sinh viên = 19 tài khoản)
--- Mật khẩu mẫu (chỉ dùng cho môi trường dev/test, ghi rõ trong README.md)
 INSERT INTO users (id, email, password_hash, full_name, phone, role_id, is_active, created_at) VALUES
--- 1 Admin
-(1,  'abby.admin@talentlink.local',    '{noop}Admin@123',   'Abby Vance',    '0901000001', 1, TRUE, '2026-09-01 08:00:00'),
--- 3 Đối tác
-(2,  'bobby.partner@talentlink.local', '{noop}Partner@123', 'Bobby Mercer',  '0901000002', 2, TRUE, '2026-09-01 08:10:00'),
-(3,  'cody.partner@talentlink.local',  '{noop}Partner@123', 'Cody Sterling', '0901000003', 2, TRUE, '2026-09-01 08:20:00'),
-(4,  'daisy.partner@talentlink.local', '{noop}Partner@123', 'Daisy Brooks',  '0901000004', 2, TRUE, '2026-09-01 08:30:00'),
--- 15 Sinh viên (Ethan -> Sam)
-(5,  'ethan.student@talentlink.local', '{noop}Student@123', 'Ethan Carter',  '0902000005', 3, TRUE, '2026-09-02 09:00:00'),
-(6,  'fiona.student@talentlink.local', '{noop}Student@123', 'Fiona Gallagher','0902000006', 3, TRUE, '2026-09-02 09:05:00'),
-(7,  'george.student@talentlink.local','{noop}Student@123', 'George Miller', '0902000007', 3, TRUE, '2026-09-02 09:10:00'),
-(8,  'hannah.student@talentlink.local','{noop}Student@123', 'Hannah Abbott', '0902000008', 3, TRUE, '2026-09-02 09:15:00'),
-(9,  'isaac.student@talentlink.local', '{noop}Student@123', 'Isaac Bennett', '0902000009', 3, TRUE, '2026-09-02 09:20:00'),
-(10, 'julia.student@talentlink.local', '{noop}Student@123', 'Julia Foster',  '0902000010', 3, TRUE, '2026-09-02 09:25:00'),
-(11, 'kevin.student@talentlink.local', '{noop}Student@123', 'Kevin Hayes',   '0902000011', 3, TRUE, '2026-09-02 09:30:00'),
-(12, 'lily.student@talentlink.local',  '{noop}Student@123', 'Lily Morgan',   '0902000012', 3, TRUE, '2026-09-02 09:35:00'),
-(13, 'mason.student@talentlink.local', '{noop}Student@123', 'Mason Reed',    '0902000013', 3, TRUE, '2026-09-02 09:40:00'),
-(14, 'nora.student@talentlink.local',  '{noop}Student@123', 'Nora Sullivan', '0902000014', 3, TRUE, '2026-09-02 09:45:00'),
-(15, 'owen.student@talentlink.local',  '{noop}Student@123', 'Owen Turner',   '0902000015', 3, TRUE, '2026-09-02 09:50:00'),
-(16, 'piper.student@talentlink.local', '{noop}Student@123', 'Piper Walsh',   '0902000016', 3, TRUE, '2026-09-02 09:55:00'),
-(17, 'quinn.student@talentlink.local', '{noop}Student@123', 'Quinn Bell',    '0902000017', 3, TRUE, '2026-09-02 10:00:00'),
-(18, 'ruby.student@talentlink.local',  '{noop}Student@123', 'Ruby Cooper',   '0902000018', 3, TRUE, '2026-09-02 10:05:00'),
-(19, 'sam.student@talentlink.local',   '{noop}Student@123', 'Sam Dawson',    '0902000019', 3, TRUE, '2026-09-02 10:10:00');
+-- 1 Admin (role_id = 1)
+(1,  'abby.admin@talentlink.local',    'Admin@123',   'Abby Vance',    '0901000001', 1, TRUE, '2026-09-01 08:00:00'),
+-- 3 Đối tác (role_id = 3)
+(2,  'bobby.partner@talentlink.local', 'Partner@123', 'Bobby Mercer',  '0901000002', 3, TRUE, '2026-09-01 08:10:00'),
+(3,  'cody.partner@talentlink.local',  'Partner@123', 'Cody Sterling', '0901000003', 3, TRUE, '2026-09-01 08:20:00'),
+(4,  'daisy.partner@talentlink.local', 'Partner@123', 'Daisy Brooks',  '0901000004', 3, TRUE, '2026-09-01 08:30:00'),
+-- 15 Sinh viên (role_id = 2)
+(5,  'ethan.student@talentlink.local', 'Student@123', 'Ethan Carter',  '0902000005', 2, TRUE, '2026-09-02 09:00:00'),
+(6,  'fiona.student@talentlink.local', 'Student@123', 'Fiona Gallagher','0902000006', 2, TRUE, '2026-09-02 09:05:00'),
+(7,  'george.student@talentlink.local','Student@123', 'George Miller', '0902000007', 2, TRUE, '2026-09-02 09:10:00'),
+(8,  'hannah.student@talentlink.local','Student@123', 'Hannah Abbott', '0902000008', 2, TRUE, '2026-09-02 09:15:00'),
+(9,  'isaac.student@talentlink.local', 'Student@123', 'Isaac Bennett', '0902000009', 2, TRUE, '2026-09-02 09:20:00'),
+(10, 'julia.student@talentlink.local', 'Student@123', 'Julia Foster',  '0902000010', 2, TRUE, '2026-09-02 09:25:00'),
+(11, 'kevin.student@talentlink.local', 'Student@123', 'Kevin Hayes',   '0902000011', 2, TRUE, '2026-09-02 09:30:00'),
+(12, 'lily.student@talentlink.local',  'Student@123', 'Lily Morgan',   '0902000012', 2, TRUE, '2026-09-02 09:35:00'),
+(13, 'mason.student@talentlink.local', 'Student@123', 'Mason Reed',    '0902000013', 2, TRUE, '2026-09-02 09:40:00'),
+(14, 'nora.student@talentlink.local',  'Student@123', 'Nora Sullivan', '0902000014', 2, TRUE, '2026-09-02 09:45:00'),
+(15, 'owen.student@talentlink.local',  'Student@123', 'Owen Turner',   '0902000015', 2, TRUE, '2026-09-02 09:50:00'),
+(16, 'piper.student@talentlink.local', 'Student@123', 'Piper Walsh',   '0902000016', 2, TRUE, '2026-09-02 09:55:00'),
+(17, 'quinn.student@talentlink.local', 'Student@123', 'Quinn Bell',    '0902000017', 2, TRUE, '2026-09-02 10:00:00'),
+(18, 'ruby.student@talentlink.local',  'Student@123', 'Ruby Cooper',   '0902000018', 2, TRUE, '2026-09-02 10:05:00'),
+(19, 'sam.student@talentlink.local',   'Student@123', 'Sam Dawson',    '0902000019', 2, TRUE, '2026-09-02 10:10:00');
 
 -- 3. Bảng companies (3 công ty gắn với 3 đối tác)
 INSERT INTO companies (id, name, industry, website, address, description) VALUES
@@ -131,12 +130,11 @@ INSERT INTO applications (id, job_post_id, student_id, status, cover_letter, app
                                                                                              (4, 2, 6, 'SUBMITTED',    'Julia gửi hồ sơ với kinh nghiệm wireframe và thiết kế giao diện.',     '2026-10-04 15:00:00'),
                                                                                              (5, 3, 4, 'SUBMITTED',    'Hannah muốn tham gia kiểm thử và đảm bảo chất lượng hệ thống.',       '2026-10-05 16:00:00');
 
--- 11. Bảng notifications (thông báo mẫu cho người dùng)
+-- 11. Bảng notifications (đúng schema tại thời điểm V2, trước V18)
 INSERT INTO notifications (id, user_id, title, message, is_read, created_at) VALUES
-                                                                                 (1, 1, 'Chào mừng quản trị viên', 'Tài khoản Abby Vance đã sẵn sàng quản lý hệ thống TalentLink.', TRUE,  '2026-09-01 08:05:00'),
-                                                                                 (2, 2, 'Tin tuyển dụng đã mở',     'Tin thực tập Backend Java tại Bobby Tech Solutions đã được đăng.', FALSE, '2026-10-01 09:00:00'),
-                                                                                 (3, 5, 'Hồ sơ đang được xem xét',  'Đơn ứng tuyển của Ethan cho vị trí Backend Java đang được xem xét.',FALSE, '2026-10-02 12:00:00');
-
+                                                                                 (1, 1, 'Chào mừng quản trị viên',    'Tài khoản Abby Vance đã sẵn sàng quản lý hệ thống TalentLink.', TRUE,  '2026-09-01 08:05:00'),
+                                                                                 (2, 2, 'Tin tuyển dụng đã mở',        'Tin thực tập Backend Java tại Bobby Tech Solutions đã được đăng.', FALSE, '2026-10-01 09:00:00'),
+                                                                                 (3, 5, 'Hồ sơ đang được xem xét',    'Đơn ứng tuyển của Ethan cho vị trí Backend Java đang được xem xét.', FALSE, '2026-10-02 12:00:00');
 -- 12. Bảng system_settings (cấu hình hệ thống mẫu)
 INSERT INTO system_settings (id, setting_key, setting_value, description) VALUES
                                                                               (1, 'SITE_NAME',        'TalentLink', 'Tên hiển thị của hệ thống'),
