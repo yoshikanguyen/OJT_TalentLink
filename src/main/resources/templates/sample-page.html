@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Trang chủ', ~{::section})}">
-<section>
-    <h1 class="h3 mb-3">Chào mừng đến với TalentLink</h1>
-    <p class="text-muted">Nội dung trang kế thừa layout chung.</p>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Trang chủ - TalentLink', ~{::section})}">
+<section class="py-3 py-md-4">
+    <div class="bg-white border rounded-3 p-4 p-md-5 shadow-sm">
+        <h1 class="h2 fw-bold mb-2">Chào mừng đến với TalentLink</h1>
+        <p class="text-muted mb-0">Nền tảng kết nối sinh viên, đối tác tuyển dụng và quản trị hồ sơ học tập.</p>
+    </div>
 </section>
 </html>

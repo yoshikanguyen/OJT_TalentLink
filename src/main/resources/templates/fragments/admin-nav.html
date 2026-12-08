@@ -1,29 +1,39 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
 <nav th:fragment="adminNav(activeTab)"
-     style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 20px; border: 1px solid #d0d7de; border-radius: 6px; background: #f6f8fa;">
-    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.92rem;">
-        <a th:href="@{/}" style="text-decoration: none; color: #111; font-weight: 600;">Trang chủ</a>
+     aria-label="Điều hướng quản trị viên"
+     class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 mb-4 bg-white border rounded-3 shadow-sm">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <a th:href="@{/}" class="btn btn-sm btn-light fw-semibold text-dark">Trang chủ</a>
+        <a th:href="@{/admin}"
+           class="btn btn-sm"
+           th:classappend="${activeTab == 'dashboard'} ? 'btn-primary fw-semibold' : 'btn-outline-secondary'">
+            Thống kê
+        </a>
         <a th:href="@{/admin/users}"
-           th:style="${activeTab == 'users'} ? 'text-decoration: none; color: #1565c0; font-weight: 700;' : 'text-decoration: none; color: #333;'">
+           class="btn btn-sm"
+           th:classappend="${activeTab == 'users'} ? 'btn-primary fw-semibold' : 'btn-outline-secondary'">
             Tài khoản
         </a>
         <a th:href="@{/admin/skills}"
-           th:style="${activeTab == 'skills'} ? 'text-decoration: none; color: #1565c0; font-weight: 700;' : 'text-decoration: none; color: #333;'">
+           class="btn btn-sm"
+           th:classappend="${activeTab == 'skills'} ? 'btn-primary fw-semibold' : 'btn-outline-secondary'">
             Kỹ năng
         </a>
         <a th:href="@{/admin/reviews}"
-           th:style="${activeTab == 'reviews'} ? 'text-decoration: none; color: #1565c0; font-weight: 700;' : 'text-decoration: none; color: #333;'">
+           class="btn btn-sm"
+           th:classappend="${activeTab == 'reviews'} ? 'btn-primary fw-semibold' : 'btn-outline-secondary'">
             Duyệt hồ sơ
         </a>
         <a th:href="@{/admin/partner-requests}"
-           th:style="${activeTab == 'requests'} ? 'text-decoration: none; color: #1565c0; font-weight: 700;' : 'text-decoration: none; color: #333;'">
+           class="btn btn-sm"
+           th:classappend="${activeTab == 'requests'} ? 'btn-primary fw-semibold' : 'btn-outline-secondary'">
             Yêu cầu phỏng vấn
         </a>
     </div>
 
-    <div style="display: flex; align-items: center; gap: 12px;">
+    <div class="d-flex align-items-center gap-2 ms-auto">
         <div th:replace="~{fragments/notification-bell :: bell}"></div>
     </div>
 </nav>

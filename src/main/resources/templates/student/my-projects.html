@@ -1,112 +1,158 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Dự án cá nhân</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dự án cá nhân - TalentLink</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        html, body { overflow-x: hidden; }
+        .page-container { max-width: 1040px; }
+    </style>
 </head>
-<body>
-<div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
-<h1>Dự án cá nhân</h1>
-<p>Số lượng dự án: <strong th:text="${projectCount}">0</strong> / <span th:text="${maxProjects}">20</span></p>
+<body class="bg-light text-dark">
+<div class="container page-container py-3 py-md-4">
+    <div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
 
-<div th:if="${successMessage}" th:text="${successMessage}"></div>
-<div th:if="${errorMessage}" th:text="${errorMessage}"></div>
+    <div class="bg-white border rounded-3 p-3 p-md-4 mb-4 shadow-sm">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h1 class="h3 fw-bold mb-0">Dự án cá nhân</h1>
+            <span class="badge bg-primary-subtle text-primary border"
+                  th:text="'Đã dùng ' + ${projectCount} + ' / ' + ${maxProjects} + ' dự án'"></span>
+        </div>
 
-<form th:if="${editingId == null and canAddMore}"
-      th:action="@{/student/my-projects}"
-      th:object="${projectForm}"
-      method="post">
-    <h2>Thêm dự án mới</h2>
-    <div>
-        <label>Tên dự án (*)</label>
-        <input type="text" th:field="*{projectName}" required maxlength="150"/>
-        <span th:if="${#fields.hasErrors('projectName')}" th:errors="*{projectName}"></span>
-    </div>
-    <div>
-        <label>Vai trò</label>
-        <input type="text" th:field="*{roleName}" maxlength="120"/>
-    </div>
-    <div>
-        <label>Công nghệ sử dụng</label>
-        <input type="text" th:field="*{technologies}" maxlength="255"/>
-    </div>
-    <div>
-        <label>Link GitHub (*)</label>
-        <input type="url" th:field="*{githubUrl}" required maxlength="500" placeholder="https://github.com/..."/>
-        <span th:if="${#fields.hasErrors('githubUrl')}" th:errors="*{githubUrl}"></span>
-    </div>
-    <div>
-        <label>Link demo (tuỳ chọn)</label>
-        <input type="url" th:field="*{demoUrl}" maxlength="500" placeholder="https://..."/>
-        <span th:if="${#fields.hasErrors('demoUrl')}" th:errors="*{demoUrl}"></span>
-    </div>
-    <div>
-        <label>Mô tả</label>
-        <textarea th:field="*{description}" rows="4"></textarea>
-    </div>
-    <button type="submit">Lưu dự án</button>
-</form>
+        <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
 
-<p th:if="${editingId == null and !canAddMore}">
-    Bạn đã đạt giới hạn tối đa <span th:text="${maxProjects}">20</span> dự án cho hồ sơ này.
-</p>
+        <form th:if="${editingId == null and canAddMore}"
+              th:action="@{/student/my-projects}"
+              th:object="${projectForm}"
+              method="post"
+              class="row g-3">
+            <div class="col-12">
+                <h2 class="h5 fw-bold mb-1">Thêm dự án mới</h2>
+            </div>
 
-<form th:if="${editingId != null}"
-      th:action="@{/student/my-projects/{id}(id=${editingId})}"
-      th:object="${projectForm}"
-      method="post">
-    <h2>Chỉnh sửa dự án</h2>
-    <div>
-        <label>Tên dự án (*)</label>
-        <input type="text" th:field="*{projectName}" required maxlength="150"/>
-        <span th:if="${#fields.hasErrors('projectName')}" th:errors="*{projectName}"></span>
-    </div>
-    <div>
-        <label>Vai trò</label>
-        <input type="text" th:field="*{roleName}" maxlength="120"/>
-    </div>
-    <div>
-        <label>Công nghệ sử dụng</label>
-        <input type="text" th:field="*{technologies}" maxlength="255"/>
-    </div>
-    <div>
-        <label>Link GitHub (*)</label>
-        <input type="url" th:field="*{githubUrl}" required maxlength="500"/>
-        <span th:if="${#fields.hasErrors('githubUrl')}" th:errors="*{githubUrl}"></span>
-    </div>
-    <div>
-        <label>Link demo (tuỳ chọn)</label>
-        <input type="url" th:field="*{demoUrl}" maxlength="500"/>
-        <span th:if="${#fields.hasErrors('demoUrl')}" th:errors="*{demoUrl}"></span>
-    </div>
-    <div>
-        <label>Mô tả</label>
-        <textarea th:field="*{description}" rows="4"></textarea>
-    </div>
-    <button type="submit">Cập nhật</button>
-    <a th:href="@{/student/my-projects}">Huỷ</a>
-</form>
+            <div class="col-12 col-md-6">
+                <label for="addProjectName" class="form-label fw-semibold">Tên dự án *</label>
+                <input id="addProjectName" type="text" th:field="*{projectName}" class="form-control" required maxlength="150"/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('projectName')}" th:errors="*{projectName}"></div>
+            </div>
 
-<hr/>
+            <div class="col-12 col-md-6">
+                <label for="addRoleName" class="form-label fw-semibold">Vai trò</label>
+                <input id="addRoleName" type="text" th:field="*{roleName}" class="form-control" maxlength="120" placeholder="Ví dụ: Backend Developer"/>
+            </div>
 
-<h2>Danh sách dự án</h2>
-<div th:if="${#lists.isEmpty(projects)}">Chưa có dự án cá nhân nào.</div>
+            <div class="col-12">
+                <label for="addTechnologies" class="form-label fw-semibold">Công nghệ sử dụng</label>
+                <input id="addTechnologies" type="text" th:field="*{technologies}" class="form-control" maxlength="255" placeholder="Ví dụ: Java, Spring Boot, PostgreSQL"/>
+            </div>
 
-<div th:each="p : ${projects}">
-    <h3 th:text="${p.projectName}">Tên dự án</h3>
-    <p th:if="${p.roleName != null}">Vai trò: <span th:text="${p.roleName}"></span></p>
-    <p th:if="${p.technologies != null}">Công nghệ: <span th:text="${p.technologies}"></span></p>
-    <p th:if="${p.description != null}" th:text="${p.description}"></p>
-    <p>
-        <a th:href="${p.githubUrl}" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <span th:if="${p.demoUrl != null}">
-            | <a th:href="${p.demoUrl}" target="_blank" rel="noopener noreferrer">Demo</a>
-        </span>
-    </p>
-    <a th:href="@{/student/my-projects/{id}/edit(id=${p.id})}">Sửa</a>
-    <form th:action="@{/student/my-projects/{id}/delete(id=${p.id})}" method="post" style="display:inline;">
-        <button type="submit" onclick="return confirm('Xoá dự án này?');">Xoá</button>
-    </form>
+            <div class="col-12 col-md-6">
+                <label for="addGithubUrl" class="form-label fw-semibold">Liên kết GitHub *</label>
+                <input id="addGithubUrl" type="url" th:field="*{githubUrl}" class="form-control" required maxlength="500" placeholder="https://github.com/..."/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('githubUrl')}" th:errors="*{githubUrl}"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="addDemoUrl" class="form-label fw-semibold">Liên kết demo (tùy chọn)</label>
+                <input id="addDemoUrl" type="url" th:field="*{demoUrl}" class="form-control" maxlength="500" placeholder="https://..."/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('demoUrl')}" th:errors="*{demoUrl}"></div>
+            </div>
+
+            <div class="col-12">
+                <label for="addDescription" class="form-label fw-semibold">Mô tả dự án</label>
+                <textarea id="addDescription" th:field="*{description}" class="form-control" rows="4" placeholder="Mô tả chức năng chính, kiến trúc hoặc kết quả đạt được..."></textarea>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary w-100 w-sm-auto">Lưu dự án</button>
+            </div>
+        </form>
+
+        <div th:if="${editingId == null and !canAddMore}" class="alert alert-info mb-0">
+            Bạn đã đạt giới hạn tối đa <span th:text="${maxProjects}">20</span> dự án cho hồ sơ này.
+        </div>
+
+        <form th:if="${editingId != null}"
+              th:action="@{/student/my-projects/{id}(id=${editingId})}"
+              th:object="${projectForm}"
+              method="post"
+              class="row g-3">
+            <div class="col-12">
+                <h2 class="h5 fw-bold mb-1">Chỉnh sửa dự án</h2>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="editProjectName" class="form-label fw-semibold">Tên dự án *</label>
+                <input id="editProjectName" type="text" th:field="*{projectName}" class="form-control" required maxlength="150"/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('projectName')}" th:errors="*{projectName}"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="editRoleName" class="form-label fw-semibold">Vai trò</label>
+                <input id="editRoleName" type="text" th:field="*{roleName}" class="form-control" maxlength="120"/>
+            </div>
+
+            <div class="col-12">
+                <label for="editTechnologies" class="form-label fw-semibold">Công nghệ sử dụng</label>
+                <input id="editTechnologies" type="text" th:field="*{technologies}" class="form-control" maxlength="255"/>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="editGithubUrl" class="form-label fw-semibold">Liên kết GitHub *</label>
+                <input id="editGithubUrl" type="url" th:field="*{githubUrl}" class="form-control" required maxlength="500"/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('githubUrl')}" th:errors="*{githubUrl}"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="editDemoUrl" class="form-label fw-semibold">Liên kết demo (tùy chọn)</label>
+                <input id="editDemoUrl" type="url" th:field="*{demoUrl}" class="form-control" maxlength="500"/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('demoUrl')}" th:errors="*{demoUrl}"></div>
+            </div>
+
+            <div class="col-12">
+                <label for="editDescription" class="form-label fw-semibold">Mô tả dự án</label>
+                <textarea id="editDescription" th:field="*{description}" class="form-control" rows="4"></textarea>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">Cập nhật dự án</button>
+                <a th:href="@{/student/my-projects}" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white border rounded-3 p-3 p-md-4 shadow-sm">
+        <h2 class="h4 fw-bold mb-3">Danh sách dự án</h2>
+        <div th:if="${#lists.isEmpty(projects)}" class="text-muted">Chưa có dự án cá nhân nào.</div>
+
+        <div class="d-flex flex-column gap-3">
+            <article th:each="p : ${projects}" class="border rounded-3 p-3 bg-light">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <h3 class="h5 fw-bold mb-0 text-break" th:text="${p.projectName}">Tên dự án</h3>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/student/my-projects/{id}/edit(id=${p.id})}" class="btn btn-sm btn-outline-primary">Sửa</a>
+                        <form th:action="@{/student/my-projects/{id}/delete(id=${p.id})}" method="post" class="d-inline m-0">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Bạn có chắc chắn muốn xóa dự án này không?');">Xóa</button>
+                        </form>
+                    </div>
+                </div>
+
+                <p th:if="${p.roleName != null}" class="mb-1 small"><strong>Vai trò:</strong> <span th:text="${p.roleName}"></span></p>
+                <p th:if="${p.technologies != null}" class="mb-1 small"><strong>Công nghệ:</strong> <span th:text="${p.technologies}"></span></p>
+                <p th:if="${p.description != null}" class="mb-2 text-break" th:text="${p.description}"></p>
+
+                <div class="d-flex flex-wrap align-items-center gap-3 small">
+                    <a th:href="${p.githubUrl}" target="_blank" rel="noopener noreferrer" class="link-primary fw-semibold">GitHub</a>
+                    <a th:if="${p.demoUrl != null}" th:href="${p.demoUrl}" target="_blank" rel="noopener noreferrer" class="link-primary fw-semibold">Bản demo trực tuyến</a>
+                </div>
+            </article>
+        </div>
+    </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -1,97 +1,103 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Chứng chỉ của tôi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chứng chỉ của tôi - TalentLink</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; }
-        .alert-success { padding: 10px 14px; background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; border-radius: 4px; margin-bottom: 16px; }
-        .alert-error { padding: 10px 14px; background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a; border-radius: 4px; margin-bottom: 16px; }
-        .field { margin-bottom: 14px; }
-        .field label { display: block; font-weight: 600; margin-bottom: 4px; }
-        .field input[type="text"],
-        .field input[type="date"],
-        .field input[type="file"] { width: 100%; max-width: 480px; padding: 8px; box-sizing: border-box; }
-        .error { color: #c62828; font-size: 0.875rem; margin-top: 4px; }
-        .btn { padding: 7px 12px; border-radius: 4px; text-decoration: none; font-size: 0.9rem; cursor: pointer; display: inline-block; }
-        .btn-primary { background: #1565c0; color: #fff; border: 1px solid #1565c0; }
-        .btn-link { background: #fff; color: #1565c0; border: 1px solid #1565c0; margin-right: 6px; }
-        .btn-danger { background: #fff; color: #c62828; border: 1px solid #c62828; }
-        table { width: 100%; border-collapse: collapse; margin-top: 24px; }
-        th, td { border: 1px solid #d0d7de; padding: 10px; text-align: left; vertical-align: middle; }
-        th { background: #f6f8fa; }
-        .inline-form { display: inline; }
+        html, body { overflow-x: hidden; }
+        .page-container { max-width: 1040px; }
     </style>
 </head>
-<body>
-<div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
-<h1>Chứng chỉ và file minh chứng</h1>
+<body class="bg-light text-dark">
+<div class="container page-container py-3 py-md-4">
+    <div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
 
-<div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
-<div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+    <div class="bg-white border rounded-3 p-3 p-md-4 mb-4 shadow-sm">
+        <h1 class="h3 fw-bold mb-3">Chứng chỉ và tệp minh chứng</h1>
 
-<form th:action="@{/student/my-certificates}" th:object="${certificateForm}" method="post" enctype="multipart/form-data">
-    <div class="field">
-        <label for="certificateName">Tên chứng chỉ *</label>
-        <input id="certificateName" type="text" th:field="*{certificateName}" placeholder="Ví dụ: JLPT N2 / AWS Certified Cloud Practitioner">
-        <div class="error" th:if="${#fields.hasErrors('certificateName')}" th:errors="*{certificateName}"></div>
+        <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/student/my-certificates}" th:object="${certificateForm}" method="post" enctype="multipart/form-data" class="row g-3">
+            <div class="col-12 col-md-6">
+                <label for="certificateName" class="form-label fw-semibold">Tên chứng chỉ *</label>
+                <input id="certificateName" type="text" th:field="*{certificateName}" class="form-control"
+                       placeholder="Ví dụ: JLPT N2 / AWS Certified Cloud Practitioner">
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('certificateName')}" th:errors="*{certificateName}"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="issuingOrganization" class="form-label fw-semibold">Đơn vị cấp *</label>
+                <input id="issuingOrganization" type="text" th:field="*{issuingOrganization}" class="form-control"
+                       placeholder="Ví dụ: JEES / Amazon Web Services">
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('issuingOrganization')}" th:errors="*{issuingOrganization}"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="issueDate" class="form-label fw-semibold">Ngày cấp *</label>
+                <input id="issueDate" type="date" th:field="*{issueDate}" class="form-control">
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('issueDate')}" th:errors="*{issueDate}"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="proofFile" class="form-label fw-semibold">Tệp minh chứng (PDF, JPG, PNG — tối đa 5MB) *</label>
+                <input id="proofFile" type="file" th:field="*{proofFile}" class="form-control"
+                       accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('proofFile')}" th:errors="*{proofFile}"></div>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary w-100 w-sm-auto">Thêm chứng chỉ</button>
+            </div>
+        </form>
     </div>
 
-    <div class="field">
-        <label for="issuingOrganization">Đơn vị cấp *</label>
-        <input id="issuingOrganization" type="text" th:field="*{issuingOrganization}" placeholder="Ví dụ: JEES / Amazon Web Services">
-        <div class="error" th:if="${#fields.hasErrors('issuingOrganization')}" th:errors="*{issuingOrganization}"></div>
+    <div class="bg-white border rounded-3 p-3 p-md-4 shadow-sm">
+        <h2 class="h4 fw-bold mb-3">Danh sách chứng chỉ</h2>
+
+        <div th:if="${#lists.isEmpty(certificates)}" class="text-muted">
+            Chưa có chứng chỉ nào.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(certificates)}" class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Tên chứng chỉ</th>
+                    <th>Đơn vị cấp</th>
+                    <th>Ngày cấp</th>
+                    <th>Tệp minh chứng</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="cert : ${certificates}">
+                    <td class="fw-semibold" th:text="${cert.certificateName}"></td>
+                    <td th:text="${cert.issuingOrganization}"></td>
+                    <td class="text-nowrap" th:text="${#temporals.format(cert.issueDate, 'dd/MM/yyyy')}"></td>
+                    <td>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <a th:href="@{/student/my-certificates/{id}/file(id=${cert.id})}" target="_blank" class="btn btn-sm btn-outline-primary">Xem</a>
+                            <a th:href="@{/student/my-certificates/{id}/file(id=${cert.id},download=true)}" class="btn btn-sm btn-outline-secondary">Tải về</a>
+                            <span class="small text-muted text-break" th:text="${cert.originalFileName}"></span>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <form th:action="@{/student/my-certificates/{id}/delete(id=${cert.id})}"
+                              method="post"
+                              class="d-inline m-0"
+                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa chứng chỉ và tệp minh chứng này không?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
-
-    <div class="field">
-        <label for="issueDate">Ngày cấp *</label>
-        <input id="issueDate" type="date" th:field="*{issueDate}">
-        <div class="error" th:if="${#fields.hasErrors('issueDate')}" th:errors="*{issueDate}"></div>
-    </div>
-
-    <div class="field">
-        <label for="proofFile">File minh chứng (PDF, JPG, PNG — tối đa 5MB) *</label>
-        <input id="proofFile" type="file" th:field="*{proofFile}" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
-        <div class="error" th:if="${#fields.hasErrors('proofFile')}" th:errors="*{proofFile}"></div>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Thêm chứng chỉ</button>
-</form>
-
-<div th:if="${#lists.isEmpty(certificates)}" style="margin-top: 20px; color: #666;">
-    Chưa có chứng chỉ nào.
 </div>
-
-<table th:if="${!#lists.isEmpty(certificates)}">
-    <thead>
-    <tr>
-        <th>Tên chứng chỉ</th>
-        <th>Đơn vị cấp</th>
-        <th>Ngày cấp</th>
-        <th>File minh chứng</th>
-        <th>Thao tác</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="cert : ${certificates}">
-        <td th:text="${cert.certificateName}"></td>
-        <td th:text="${cert.issuingOrganization}"></td>
-        <td th:text="${#temporals.format(cert.issueDate, 'yyyy-MM-dd')}"></td>
-        <td>
-            <a th:href="@{/student/my-certificates/{id}/file(id=${cert.id})}" target="_blank" class="btn btn-link">Xem</a>
-            <a th:href="@{/student/my-certificates/{id}/file(id=${cert.id},download=true)}" class="btn btn-link">Tải về</a>
-            <span style="font-size: 0.85rem; color: #555;" th:text="${cert.originalFileName}"></span>
-        </td>
-        <td>
-            <form th:action="@{/student/my-certificates/{id}/delete(id=${cert.id})}"
-                  method="post"
-                  class="inline-form"
-                  onsubmit="return confirm('Xoá chứng chỉ và file minh chứng này?');">
-                <button type="submit" class="btn btn-danger">Xoá</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

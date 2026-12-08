@@ -1,170 +1,159 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Tìm kiếm ứng viên dành cho đối tác</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tìm kiếm ứng viên - TalentLink</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; max-width: 1020px; margin: 32px auto; padding: 0 16px; color: #111; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        h1 { margin: 0; font-size: 1.4rem; }
-        .card { border: 1px solid #d0d7de; border-radius: 6px; padding: 16px; background: #fff; margin-bottom: 18px; }
-        .filter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-        @media (max-width: 780px) { .filter-grid { grid-template-columns: 1fr; } }
-        .form-group { margin-bottom: 12px; }
-        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.88rem; }
-        input[type="text"], input[type="number"], select {
-            width: 100%; box-sizing: border-box; padding: 8px 10px;
-            border: 1px solid #b0b7c0; border-radius: 4px; font-size: 0.92rem;
-        }
-        .skill-row { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
-        @media (max-width: 680px) { .skill-row { grid-template-columns: 1fr; } }
-        .btn-primary { padding: 8px 16px; border-radius: 4px; border: 1px solid #1565c0; background: #1565c0; color: #fff; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
-        .btn-primary:hover { background: #0d47a1; }
-        .btn-secondary { display: inline-block; padding: 8px 14px; border-radius: 4px; border: 1px solid #b0b7c0; background: #f6f8fa; color: #111; text-decoration: none; font-size: 0.9rem; }
-        .btn-sm { padding: 6px 10px; border-radius: 4px; border: 1px solid #b0b7c0; background: #fff; color: #111; cursor: pointer; font-size: 0.84rem; }
-        .candidate-item { border: 1px solid #d0d7de; border-radius: 6px; padding: 14px 16px; margin-bottom: 12px; background: #fff; }
-        .candidate-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-        .candidate-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
-        .candidate-name { font-size: 1.05rem; font-weight: 700; }
-        .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #e3f2fd; color: #0d47a1; }
-        .detail-link { text-decoration: none; color: #1565c0; font-size: 0.9rem; }
-        .detail-link:hover { text-decoration: underline; }
-        .meta { font-size: 0.88rem; color: #57606a; margin-top: 6px; }
-        .empty-box { padding: 16px; border: 1px solid #d0d7de; border-radius: 6px; background: #fafafa; color: #57606a; }
-        .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
-        .page-link { display: inline-block; padding: 6px 11px; border: 1px solid #d0d7de; border-radius: 4px; text-decoration: none; color: #111; font-size: 0.875rem; }
-        .page-link.active { background: #1565c0; border-color: #1565c0; color: #fff; font-weight: 600; }
-        .page-link.disabled { color: #999; pointer-events: none; background: #f6f8fa; }
-        .page-meta { margin-left: auto; font-size: 0.875rem; color: #57606a; }
+        html, body { overflow-x: hidden; }
+        .page-container { max-width: 1120px; }
     </style>
 </head>
-<body>
-<div th:replace="~{fragments/notification-bell :: bell}"></div>
-<div class="top-bar">
-    <h1>Tìm kiếm ứng viên (Hồ sơ công khai)</h1>
-    <a th:href="@{/partner/company}" style="text-decoration: none; color: #1565c0; font-size: 0.9rem;">← Hồ sơ công ty</a>
-</div>
+<body class="bg-light text-dark">
+<div th:replace="~{fragments/partner-nav :: partnerNav('students')}"></div>
 
-<div class="card">
-    <form id="candidateSearchForm" th:action="@{/partner/candidates}" method="get">
-        <div class="filter-grid">
-            <div class="form-group">
-                <label for="keyword">Từ khóa (họ tên / vị trí mong muốn)</label>
-                <input id="keyword" type="text" name="keyword" th:value="${criteria.keyword}"
-                       placeholder="VD: Nguyễn Văn A, Backend Java...">
-            </div>
-
-            <div class="form-group">
-                <label for="location">Nơi làm việc mong muốn</label>
-                <input id="location" type="text" name="location" th:value="${criteria.location}"
-                       placeholder="VD: Hồ Chí Minh, Hà Nội...">
-            </div>
-
-            <div class="form-group">
-                <label for="sort">Sắp xếp theo</label>
-                <select id="sort" name="sort">
-                    <option value="newest" th:selected="${criteria.sort == 'newest'}">Mới cập nhật / mới nhất</option>
-                    <option value="completion" th:selected="${criteria.sort == 'completion'}">Mức hoàn thiện hồ sơ cao nhất</option>
-                    <option value="oldest" th:selected="${criteria.sort == 'oldest'}">Cũ nhất</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label>Kỹ năng &amp; mức tối thiểu</label>
-            <div id="skillFiltersContainer">
-                <div class="skill-row" th:each="req, iterStat : ${criteria.normalizedSkillRequirements}">
-                    <div>
-                        <label th:for="'skillSelect_' + ${iterStat.index}" style="font-size: 0.8rem; font-weight: 500;">Kỹ năng</label>
-                        <select th:id="'skillSelect_' + ${iterStat.index}" name="skillIds">
-                            <option value="">-- Chọn kỹ năng --</option>
-                            <option th:each="sk : ${availableSkills}"
-                                    th:value="${sk.id}"
-                                    th:text="${sk.name}"
-                                    th:selected="${sk.id == req.skillId()}"></option>
-                        </select>
-                    </div>
-                    <div>
-                        <label th:for="'minLevelInput_' + ${iterStat.index}" style="font-size: 0.8rem; font-weight: 500;">Mức tối thiểu</label>
-                        <input th:id="'minLevelInput_' + ${iterStat.index}" type="number" name="minLevels"
-                               min="1" max="5" th:value="${req.minLevel()}" placeholder="VD: 3">
-                    </div>
-                    <div>
-                        <button type="button" class="btn-sm" onclick="removeSkillRow(this)">Xóa</button>
-                    </div>
-                </div>
-            </div>
-            <button type="button" class="btn-sm" onclick="addSkillRow()">+ Thêm kỹ năng lọc</button>
-        </div>
-
-        <input type="hidden" name="size" th:value="${pageSize}">
-        <div style="display: flex; gap: 10px; margin-top: 12px;">
-            <button type="submit" class="btn-primary">Lọc ứng viên</button>
-            <a th:href="@{/partner/candidates}" class="btn-secondary">Xóa bộ lọc</a>
-        </div>
-    </form>
-</div>
-
-<div th:if="${#lists.isEmpty(candidates)}" class="empty-box">
-    Không tìm thấy hồ sơ ứng viên công khai nào phù hợp với điều kiện lọc hiện tại.
-</div>
-
-<div th:unless="${#lists.isEmpty(candidates)}">
-    <div class="candidate-item" th:each="cand : ${candidates}">
-        <div class="candidate-head">
-            <div class="candidate-name" th:text="${cand.user != null ? cand.user.fullName : 'Ứng viên #' + cand.id}">Ứng viên</div>
-            <div class="candidate-side">
-                <span class="badge">
-                    Hoàn thiện: <strong th:text="${completionScores[cand.id]}">0</strong>%
-                </span>
-                <a class="detail-link" th:href="@{/partner/candidates/{id}(id=${cand.id})}">Xem chi tiết</a>
-            </div>
-        </div>
-        <div class="meta">
-            <span><strong>Vị trí mong muốn:</strong> <span th:text="${cand.user != null and cand.user.desiredPosition != null ? cand.user.desiredPosition : '-'}">-</span></span>
-            <span style="margin-left: 16px;"><strong>Nơi làm việc:</strong> <span th:text="${cand.user != null and cand.user.desiredLocation != null ? cand.user.desiredLocation : '-'}">-</span></span>
-        </div>
-        <div class="meta" th:if="${cand.user != null and cand.user.bio != null and !#strings.isEmpty(cand.user.bio)}"
-             th:text="${cand.user.bio}">Mô tả ngắn</div>
+<div class="container page-container py-3 py-md-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 fw-bold mb-0">Tìm kiếm ứng viên (Hồ sơ công khai)</h1>
+        <a th:href="@{/partner/company}" class="btn btn-sm btn-outline-secondary">Hồ sơ công ty</a>
     </div>
 
-    <div class="pagination" th:if="${totalPages > 0}">
-        <a class="page-link"
-           th:classappend="${currentPage <= 0} ? 'disabled'"
-           th:href="@{/partner/candidates(keyword=${criteria.keyword}, location=${criteria.location}, skillIds=${criteria.skillIds}, minLevels=${criteria.minLevels}, sort=${criteria.sort}, size=${pageSize}, page=${currentPage - 1})}">Trước</a>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form id="candidateSearchForm" th:action="@{/partner/candidates}" method="get">
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-4">
+                        <label for="keyword" class="form-label fw-semibold">Từ khóa (họ tên / vị trí mong muốn)</label>
+                        <input id="keyword" type="text" name="keyword" th:value="${criteria.keyword}" class="form-control"
+                               placeholder="Ví dụ: Nguyễn Văn A, Backend Java">
+                    </div>
 
-        <a class="page-link"
-           th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
-           th:classappend="${i == currentPage} ? 'active'"
-           th:href="@{/partner/candidates(keyword=${criteria.keyword}, location=${criteria.location}, skillIds=${criteria.skillIds}, minLevels=${criteria.minLevels}, sort=${criteria.sort}, size=${pageSize}, page=${i})}"
-           th:text="${i + 1}">1</a>
+                    <div class="col-12 col-md-4">
+                        <label for="location" class="form-label fw-semibold">Nơi làm việc mong muốn</label>
+                        <input id="location" type="text" name="location" th:value="${criteria.location}" class="form-control"
+                               placeholder="Ví dụ: TP. Hồ Chí Minh, Hà Nội">
+                    </div>
 
-        <a class="page-link"
-           th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'"
-           th:href="@{/partner/candidates(keyword=${criteria.keyword}, location=${criteria.location}, skillIds=${criteria.skillIds}, minLevels=${criteria.minLevels}, sort=${criteria.sort}, size=${pageSize}, page=${currentPage + 1})}">Sau</a>
+                    <div class="col-12 col-md-4">
+                        <label for="sort" class="form-label fw-semibold">Sắp xếp theo</label>
+                        <select id="sort" name="sort" class="form-select">
+                            <option value="newest" th:selected="${criteria.sort == 'newest'}">Mới cập nhật / mới nhất</option>
+                            <option value="completion" th:selected="${criteria.sort == 'completion'}">Mức hoàn thiện hồ sơ cao nhất</option>
+                            <option value="oldest" th:selected="${criteria.sort == 'oldest'}">Cũ nhất</option>
+                        </select>
+                    </div>
+                </div>
 
-        <span class="page-meta">
-            Trang <strong th:text="${currentPage + 1}">1</strong> / <strong th:text="${totalPages}">1</strong>
-            (<span th:text="${candidatePage.totalElements}">0</span> ứng viên)
-        </span>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Kỹ năng và mức tối thiểu</label>
+                    <div id="skillFiltersContainer" class="d-flex flex-column gap-2 mb-2">
+                        <div class="row g-2 align-items-end skill-row" th:each="req, iterStat : ${criteria.normalizedSkillRequirements}">
+                            <div class="col-12 col-md-6">
+                                <label th:for="'skillSelect_' + ${iterStat.index}" class="form-label small mb-1">Kỹ năng</label>
+                                <select th:id="'skillSelect_' + ${iterStat.index}" name="skillIds" class="form-select">
+                                    <option value="">-- Chọn kỹ năng --</option>
+                                    <option th:each="sk : ${availableSkills}"
+                                            th:value="${sk.id}"
+                                            th:text="${sk.name}"
+                                            th:selected="${sk.id == req.skillId()}"></option>
+                                </select>
+                            </div>
+                            <div class="col-8 col-md-4">
+                                <label th:for="'minLevelInput_' + ${iterStat.index}" class="form-label small mb-1">Mức tối thiểu (1–5)</label>
+                                <input th:id="'minLevelInput_' + ${iterStat.index}" type="number" name="minLevels" class="form-control"
+                                       min="1" max="5" th:value="${req.minLevel()}" placeholder="Ví dụ: 3">
+                            </div>
+                            <div class="col-4 col-md-2">
+                                <button type="button" class="btn btn-outline-danger w-100" onclick="removeSkillRow(this)">Xóa</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSkillRow()">+ Thêm kỹ năng lọc</button>
+                </div>
+
+                <input type="hidden" name="size" th:value="${pageSize}">
+                <div class="d-flex flex-wrap gap-2 pt-2">
+                    <button type="submit" class="btn btn-primary">Lọc ứng viên</button>
+                    <a th:href="@{/partner/candidates}" class="btn btn-outline-secondary">Xóa bộ lọc</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(candidates)}" class="alert alert-info">
+        Không tìm thấy hồ sơ ứng viên công khai nào phù hợp với điều kiện lọc hiện tại.
+    </div>
+
+    <div th:unless="${#lists.isEmpty(candidates)}" class="d-flex flex-column gap-3">
+        <article class="card border-0 shadow-sm" th:each="cand : ${candidates}">
+            <div class="card-body p-3 p-md-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2 mb-2">
+                    <h2 class="h5 fw-bold mb-0 text-break"
+                        th:text="${cand.user != null ? cand.user.fullName : 'Ứng viên #' + cand.id}">Ứng viên</h2>
+                    <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+                        <span class="badge text-bg-primary">
+                            Hoàn thiện: <strong th:text="${completionScores[cand.id]}">0</strong>%
+                        </span>
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/partner/candidates/{id}(id=${cand.id})}">Xem chi tiết</a>
+                    </div>
+                </div>
+
+                <div class="small text-muted d-flex flex-wrap gap-3 mb-2">
+                    <span><strong>Vị trí mong muốn:</strong> <span th:text="${cand.user != null and cand.user.desiredPosition != null ? cand.user.desiredPosition : '-'}">-</span></span>
+                    <span><strong>Nơi làm việc:</strong> <span th:text="${cand.user != null and cand.user.desiredLocation != null ? cand.user.desiredLocation : '-'}">-</span></span>
+                </div>
+
+                <p class="small text-secondary mb-0 text-break"
+                   th:if="${cand.user != null and cand.user.bio != null and !#strings.isEmpty(cand.user.bio)}"
+                   th:text="${cand.user.bio}">Mô tả ngắn</p>
+            </div>
+        </article>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2" th:if="${totalPages > 0}">
+            <ul class="pagination pagination-sm flex-wrap mb-0">
+                <li class="page-item" th:classappend="${currentPage <= 0} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/partner/candidates(keyword=${criteria.keyword}, location=${criteria.location}, skillIds=${criteria.skillIds}, minLevels=${criteria.minLevels}, sort=${criteria.sort}, size=${pageSize}, page=${currentPage - 1})}">Trước</a>
+                </li>
+
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{/partner/candidates(keyword=${criteria.keyword}, location=${criteria.location}, skillIds=${criteria.skillIds}, minLevels=${criteria.minLevels}, sort=${criteria.sort}, size=${pageSize}, page=${i})}"
+                       th:text="${i + 1}">1</a>
+                </li>
+
+                <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/partner/candidates(keyword=${criteria.keyword}, location=${criteria.location}, skillIds=${criteria.skillIds}, minLevels=${criteria.minLevels}, sort=${criteria.sort}, size=${pageSize}, page=${currentPage + 1})}">Sau</a>
+                </li>
+            </ul>
+
+            <span class="small text-muted">
+                Trang <strong th:text="${currentPage + 1}">1</strong> / <strong th:text="${totalPages}">1</strong>
+                (<span th:text="${candidatePage.totalElements}">0</span> ứng viên)
+            </span>
+        </div>
     </div>
 </div>
 
 <template id="skillRowTemplate">
-    <div class="skill-row">
-        <div>
-            <label style="font-size: 0.8rem; font-weight: 500;">Kỹ năng</label>
-            <select name="skillIds">
+    <div class="row g-2 align-items-end skill-row">
+        <div class="col-12 col-md-6">
+            <label class="form-label small mb-1">Kỹ năng</label>
+            <select name="skillIds" class="form-select">
                 <option value="">-- Chọn kỹ năng --</option>
                 <option th:each="sk : ${availableSkills}" th:value="${sk.id}" th:text="${sk.name}"></option>
             </select>
         </div>
-        <div>
-            <label style="font-size: 0.8rem; font-weight: 500;">Mức tối thiểu</label>
-            <input type="number" name="minLevels" min="1" max="5" placeholder="VD: 3">
+        <div class="col-8 col-md-4">
+            <label class="form-label small mb-1">Mức tối thiểu (1–5)</label>
+            <input type="number" name="minLevels" class="form-control" min="1" max="5" placeholder="Ví dụ: 3">
         </div>
-        <div>
-            <button type="button" class="btn-sm" onclick="removeSkillRow(this)">Xóa</button>
+        <div class="col-4 col-md-2">
+            <button type="button" class="btn btn-outline-danger w-100" onclick="removeSkillRow(this)">Xóa</button>
         </div>
     </div>
 </template>
@@ -187,5 +176,6 @@
         }
     }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

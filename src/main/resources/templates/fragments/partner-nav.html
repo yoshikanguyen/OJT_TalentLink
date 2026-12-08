@@ -1,39 +1,59 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <nav th:fragment="partnerNav(activeTab)"
-     style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #1f2937; color: #f9fafb; border-bottom: 1px solid #374151; flex-wrap: wrap;">
-    <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-        <a th:href="@{/partner/students}" style="color: #fff; font-weight: 700; text-decoration: none; font-size: 1.05rem;">
-            TalentLink
-        </a>
-        <a th:href="@{/partner/students}"
-           th:style="${activeTab == 'students'} ? 'color: #93c5fd; text-decoration: none; font-weight: 600;' : 'color: #e5e7eb; text-decoration: none;'">
-            Ứng viên
-        </a>
-        <a th:href="@{/partner/shortlist}"
-           th:style="${activeTab == 'shortlist'} ? 'color: #93c5fd; text-decoration: none; font-weight: 600;' : 'color: #e5e7eb; text-decoration: none;'">
-            Shortlist
-        </a>
-        <a th:href="@{/partner/requests}"
-           th:style="${activeTab == 'requests'} ? 'color: #93c5fd; text-decoration: none; font-weight: 600;' : 'color: #e5e7eb; text-decoration: none;'">
-            Yêu cầu phỏng vấn
-        </a>
-        <a th:href="@{/notifications}"
-           th:style="${activeTab == 'notifications'} ? 'color: #93c5fd; text-decoration: none; font-weight: 600;' : 'color: #e5e7eb; text-decoration: none;'">
-            Thông báo
-        </a>
-    </div>
+     aria-label="Điều hướng đối tác"
+     class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary shadow-sm mb-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/partner/students}">TalentLink</a>
 
-    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-        <div th:replace="~{fragments/notification-bell :: bell}"></div>
-        <span sec:authentication="name" style="font-size: 0.88rem; color: #d1d5db;"></span>
-        <form th:action="@{/logout}" method="post" style="margin: 0;">
-            <button type="submit"
-                    style="padding: 5px 10px; border-radius: 6px; border: 1px solid #6b7280; background: transparent; color: #f9fafb; cursor: pointer; font-size: 0.85rem;">
-                Đăng xuất
-            </button>
-        </form>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#partnerNavbar"
+                aria-controls="partnerNavbar" aria-expanded="false" aria-label="Mở menu đối tác">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="partnerNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+                <li class="nav-item">
+                    <a class="nav-link"
+                       th:href="@{/partner/students}"
+                       th:classappend="${activeTab == 'students'} ? 'active fw-semibold text-info' : ''">
+                        Ứng viên
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       th:href="@{/partner/shortlist}"
+                       th:classappend="${activeTab == 'shortlist'} ? 'active fw-semibold text-info' : ''">
+                        Shortlist
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       th:href="@{/partner/requests}"
+                       th:classappend="${activeTab == 'requests'} ? 'active fw-semibold text-info' : ''">
+                        Yêu cầu phỏng vấn
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       th:href="@{/notifications}"
+                       th:classappend="${activeTab == 'notifications'} ? 'active fw-semibold text-info' : ''">
+                        Thông báo
+                    </a>
+                </li>
+            </ul>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-lg-0">
+                <div th:replace="~{fragments/notification-bell :: bell}"></div>
+                <span class="text-light small text-break" sec:authentication="name"></span>
+                <form th:action="@{/logout}" method="post" class="d-inline m-0">
+                    <button type="submit" class="btn btn-outline-light btn-sm">Đăng xuất</button>
+                </form>
+            </div>
+        </div>
     </div>
 </nav>
 </body>

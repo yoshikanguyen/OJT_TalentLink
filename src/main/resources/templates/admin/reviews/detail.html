@@ -1,137 +1,120 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Chi tiết duyệt hồ sơ sinh viên</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết duyệt hồ sơ sinh viên - TalentLink</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; max-width: 880px; margin: 32px auto; padding: 0 16px; color: #111; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        h1 { margin: 0; font-size: 1.35rem; }
-        h2 { margin: 0 0 12px 0; font-size: 1.1rem; }
-        .alert-success { background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9; padding: 10px 12px; margin-bottom: 16px; border-radius: 4px; }
-        .alert-error { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6cb; padding: 10px 12px; margin-bottom: 16px; border-radius: 4px; }
-        .card { border: 1px solid #d0d7de; border-radius: 6px; padding: 16px; background: #fff; margin-bottom: 20px; }
-        .info-row { margin-bottom: 8px; }
-        .info-label { font-weight: 600; display: inline-block; min-width: 160px; }
-        .badge { display: inline-block; padding: 3px 8px; font-size: 0.8rem; font-weight: 600; border-radius: 999px; }
-        .bg-warning { background: #ffc107; color: #111; }
-        .bg-success { background: #2e7d32; color: #fff; }
-        .bg-danger { background: #c62828; color: #fff; }
-        .bg-secondary { background: #6c757d; color: #fff; }
-        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        @media (max-width: 720px) { .action-grid { grid-template-columns: 1fr; } }
-        .action-box { border: 1px solid #d0d7de; border-radius: 6px; padding: 14px; background: #fafafa; }
-        textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #b0b7c0; border-radius: 4px; margin: 8px 0 10px 0; }
-        .btn-approve { padding: 8px 16px; border-radius: 4px; border: 1px solid #2e7d32; background: #2e7d32; color: #fff; font-weight: 600; cursor: pointer; }
-        .btn-approve:hover { background: #1b5e20; }
-        .btn-reject { padding: 8px 16px; border-radius: 4px; border: 1px solid #c62828; background: #c62828; color: #fff; font-weight: 600; cursor: pointer; }
-        .btn-reject:hover { background: #9e1b1b; }
-        .table-wrap { width: 100%; overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; background: #fff; }
-        th, td { border: 1px solid #d0d7de; padding: 9px 12px; text-align: left; vertical-align: top; }
-        th { background: #f6f8fa; font-weight: 600; }
+        html, body { overflow-x: hidden; }
+        .page-container { max-width: 1040px; }
     </style>
 </head>
-<body>
-<div th:replace="~{fragments/admin-nav :: adminNav('reviews')}"></div>
-<div class="top-bar">
-    <h1>Chi tiết hồ sơ #<span th:text="${profile.id}">1</span></h1>
-    <a th:href="@{/admin/reviews}" style="text-decoration: none; color: #1565c0; font-size: 0.9rem;">← Danh sách chờ duyệt</a>
-</div>
+<body class="bg-light text-dark">
+<div class="container page-container py-3 py-md-4">
+    <div th:replace="~{fragments/admin-nav :: adminNav('reviews')}"></div>
 
-<div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
-<div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 fw-bold mb-0">Chi tiết hồ sơ #<span th:text="${profile.id}">1</span></h1>
+        <a th:href="@{/admin/reviews}" class="btn btn-sm btn-outline-secondary">Quay lại hàng chờ duyệt</a>
+    </div>
 
-<div class="card">
-    <h2>Thông tin sinh viên &amp; hồ sơ</h2>
-    <div class="info-row">
-        <span class="info-label">Trạng thái hiện tại:</span>
-        <span th:switch="${profile.privacyStatus}">
-            <span th:case="'PENDING_REVIEW'" class="badge bg-warning">Chờ duyệt</span>
-            <span th:case="'PUBLIC'" class="badge bg-success">Công khai</span>
-            <span th:case="'REJECTED'" class="badge bg-danger">Bị từ chối</span>
-            <span th:case="*" class="badge bg-secondary" th:text="${profile.privacyStatus}">PRIVATE</span>
-        </span>
-    </div>
-    <div class="info-row" th:if="${studentUser != null}">
-        <span class="info-label">Họ và tên:</span>
-        <span th:text="${studentUser.fullName}">-</span>
-    </div>
-    <div class="info-row" th:if="${studentUser != null}">
-        <span class="info-label">Email:</span>
-        <span th:text="${studentUser.email}">-</span>
-    </div>
-    <div class="info-row" th:if="${studentUser != null}">
-        <span class="info-label">Số điện thoại:</span>
-        <span th:text="${studentUser.phone != null ? studentUser.phone : '-'}">-</span>
-    </div>
-    <div class="info-row" th:if="${studentUser != null}">
-        <span class="info-label">Vị trí mong muốn:</span>
-        <span th:text="${studentUser.desiredPosition != null ? studentUser.desiredPosition : '-'}">-</span>
-    </div>
-    <div class="info-row" th:if="${studentUser != null}">
-        <span class="info-label">Nơi làm việc mong muốn:</span>
-        <span th:text="${studentUser.desiredLocation != null ? studentUser.desiredLocation : '-'}">-</span>
-    </div>
-    <div class="info-row" th:if="${studentUser != null}">
-        <span class="info-label">Giới thiệu:</span>
-        <div style="margin-top: 4px; color: #333; white-space: pre-line;"
-             th:text="${studentUser.bio != null ? studentUser.bio : '-'}">-</div>
-    </div>
-</div>
+    <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
 
-<div class="card" th:if="${profile.privacyStatus == 'PENDING_REVIEW'}">
-    <h2>Thao tác duyệt hồ sơ</h2>
-    <div class="action-grid">
-        <div class="action-box">
-            <strong>Duyệt hồ sơ</strong>
-            <p style="font-size: 0.88rem; color: #57606a; margin: 6px 0 12px 0;">
-                Hồ sơ sẽ chuyển sang trạng thái <strong>Công khai (PUBLIC)</strong> và được ghi nhận vào lịch sử duyệt.
-            </p>
-            <form th:action="@{/admin/reviews/{id}/approve(id=${profile.id})}" method="post">
-                <button type="submit" class="btn-approve">Duyệt hồ sơ</button>
-            </form>
+    <section class="bg-white border rounded-3 p-3 p-md-4 mb-4 shadow-sm">
+        <h2 class="h5 fw-bold mb-3">Thông tin sinh viên và hồ sơ</h2>
+        <div class="row g-2 small">
+            <div class="col-12 col-sm-4 fw-semibold text-muted">Trạng thái hiện tại:</div>
+            <div class="col-12 col-sm-8 mb-2" th:switch="${profile.privacyStatus}">
+                <span th:case="'PENDING_REVIEW'" class="badge bg-warning text-dark">Chờ duyệt</span>
+                <span th:case="'PUBLIC'" class="badge bg-success">Công khai</span>
+                <span th:case="'REJECTED'" class="badge bg-danger">Bị từ chối</span>
+                <span th:case="*" class="badge bg-secondary" th:text="${profile.privacyStatus}">Riêng tư</span>
+            </div>
+
+            <div class="col-12 col-sm-4 fw-semibold text-muted">Họ và tên:</div>
+            <div class="col-12 col-sm-8 mb-2" th:text="${studentUser != null ? studentUser.fullName : '-'}">-</div>
+
+            <div class="col-12 col-sm-4 fw-semibold text-muted">Email:</div>
+            <div class="col-12 col-sm-8 mb-2 text-break" th:text="${studentUser != null ? studentUser.email : '-'}">-</div>
+
+            <div class="col-12 col-sm-4 fw-semibold text-muted">Số điện thoại:</div>
+            <div class="col-12 col-sm-8 mb-2" th:text="${studentUser != null and studentUser.phone != null ? studentUser.phone : '-'}">-</div>
+
+            <div class="col-12 col-sm-4 fw-semibold text-muted">Vị trí mong muốn:</div>
+            <div class="col-12 col-sm-8 mb-2" th:text="${studentUser != null and studentUser.desiredPosition != null ? studentUser.desiredPosition : '-'}">-</div>
+
+            <div class="col-12 col-sm-4 fw-semibold text-muted">Nơi làm việc mong muốn:</div>
+            <div class="col-12 col-sm-8 mb-2" th:text="${studentUser != null and studentUser.desiredLocation != null ? studentUser.desiredLocation : '-'}">-</div>
+
+            <div class="col-12 col-sm-4 fw-semibold text-muted">Giới thiệu:</div>
+            <div class="col-12 col-sm-8 text-break" style="white-space: pre-line;"
+                 th:text="${studentUser != null and studentUser.bio != null ? studentUser.bio : '-'}">-</div>
         </div>
+    </section>
 
-        <div class="action-box">
-            <strong>Từ chối hồ sơ (bắt buộc nhập lý do)</strong>
-            <form th:action="@{/admin/reviews/{id}/reject(id=${profile.id})}" method="post">
-                <label for="reason" style="display: block; font-size: 0.88rem; margin-top: 6px;">Lý do từ chối *</label>
-                <textarea id="reason" name="reason" rows="3" required placeholder="Nhập lý do từ chối cụ thể để sinh viên cập nhật..."></textarea>
-                <button type="submit" class="btn-reject">Từ chối hồ sơ</button>
-            </form>
+    <section class="bg-white border rounded-3 p-3 p-md-4 mb-4 shadow-sm" th:if="${profile.privacyStatus == 'PENDING_REVIEW'}">
+        <h2 class="h5 fw-bold mb-3">Thao tác duyệt hồ sơ</h2>
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <div class="border rounded-3 p-3 bg-light h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="fw-bold mb-1">Duyệt hồ sơ</div>
+                        <p class="small text-muted mb-3">
+                            Hồ sơ sẽ chuyển sang trạng thái <strong>Công khai</strong> và được ghi nhận vào lịch sử duyệt.
+                        </p>
+                    </div>
+                    <form th:action="@{/admin/reviews/{id}/approve(id=${profile.id})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-success w-100">Duyệt</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="border rounded-3 p-3 bg-light h-100">
+                    <div class="fw-bold mb-1">Từ chối hồ sơ (bắt buộc nhập lý do)</div>
+                    <form th:action="@{/admin/reviews/{id}/reject(id=${profile.id})}" method="post" class="m-0">
+                        <label for="reason" class="form-label small fw-semibold mt-1">Lý do từ chối *</label>
+                        <textarea id="reason" name="reason" rows="3" class="form-control mb-2" required
+                                  placeholder="Nhập lý do từ chối cụ thể để sinh viên cập nhật..."></textarea>
+                        <button type="submit" class="btn btn-danger w-100">Từ chối</button>
+                    </form>
+                </div>
+            </div>
         </div>
-    </div>
-</div>
+    </section>
 
-<div class="card">
-    <h2>Lịch sử duyệt</h2>
-    <div th:if="${#lists.isEmpty(reviewLogs)}" style="color: #57606a; font-size: 0.9rem;">
-        Chưa có bản ghi lịch sử duyệt nào cho hồ sơ này.
-    </div>
-    <div class="table-wrap" th:unless="${#lists.isEmpty(reviewLogs)}">
-        <table>
-            <thead>
-            <tr>
-                <th>Thời gian</th>
-                <th>Người duyệt</th>
-                <th>Kết quả</th>
-                <th>Lý do</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="log : ${reviewLogs}">
-                <td th:text="${log.createdAt != null ? #temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
-                <td th:text="${log.reviewer != null ? (log.reviewer.fullName != null ? log.reviewer.fullName : log.reviewer.email) : '-'}">-</td>
-                <td>
-                    <span th:if="${log.decision != null and log.decision.name() == 'APPROVED'}" class="badge bg-success">APPROVED</span>
-                    <span th:if="${log.decision != null and log.decision.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
-                </td>
-                <td th:text="${log.reason != null and !#strings.isEmpty(log.reason) ? log.reason : '-'}">-</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
+    <section class="bg-white border rounded-3 p-3 p-md-4 shadow-sm">
+        <h2 class="h5 fw-bold mb-3">Lịch sử duyệt</h2>
+        <div th:if="${#lists.isEmpty(reviewLogs)}" class="text-muted small">
+            Chưa có bản ghi lịch sử duyệt nào cho hồ sơ này.
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(reviewLogs)}">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Người duyệt</th>
+                    <th>Kết quả</th>
+                    <th>Lý do</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${reviewLogs}">
+                    <td class="text-nowrap" th:text="${log.createdAt != null ? #temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                    <td class="text-break" th:text="${log.reviewer != null ? (log.reviewer.fullName != null ? log.reviewer.fullName : log.reviewer.email) : '-'}">-</td>
+                    <td>
+                        <span th:if="${log.decision != null and log.decision.name() == 'APPROVED'}" class="badge bg-success">Đã duyệt</span>
+                        <span th:if="${log.decision != null and log.decision.name() == 'REJECTED'}" class="badge bg-danger">Bị từ chối</span>
+                    </td>
+                    <td class="text-break" th:text="${log.reason != null and !#strings.isEmpty(log.reason) ? log.reason : '-'}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
