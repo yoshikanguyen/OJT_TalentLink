@@ -25,7 +25,8 @@
         }
     </style>
 </head>
-<body class="bg-light text-dark">
+<body class="d-flex flex-column min-vh-100 bg-light text-dark">
+<div th:replace="~{fragments/header :: header}"></div>
 <div class="container page-container py-3 py-md-4">
     <div th:replace="~{fragments/admin-nav :: adminNav('dashboard')}"></div>
 
@@ -63,7 +64,7 @@
         </div>
     </div>
 </div>
-
+<div th:replace="~{fragments/footer :: footer}"></div>
 <script th:inline="javascript">
     const stats = /*[[${stats}]]*/ {
         profileStatusCounts: [],

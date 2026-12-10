@@ -10,7 +10,7 @@
         .page-container { max-width: 1120px; }
     </style>
 </head>
-<body class="bg-light text-dark">
+<body class="d-flex flex-column min-vh-100 bg-light text-dark">
 <div th:replace="~{fragments/partner-nav :: partnerNav('shortlist')}"></div>
 
 <div class="container page-container py-3 py-md-4">
@@ -138,7 +138,7 @@
 
 <div th:replace="~{fragments/shortlist-confirm-modal :: confirmModal}"></div>
 <div th:replace="~{fragments/request-create-modal :: requestCreateModal(${candidate}, ${requestForm}, ${requestModes}, ${openRequestModal}, ${requestErrorMessage})}"></div>
-
+<div th:replace="~{fragments/footer :: footer}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
