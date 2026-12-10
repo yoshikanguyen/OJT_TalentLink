@@ -1,61 +1,70 @@
-# TalentLink — Tài liệu hướng dẫn & Kịch bản Demo bảo vệ (Task `T4E79FE`)
+# TalentLink — Tài liệu hướng dẫn & Kịch bản Demo bảo vệ (`T4E79FE`)
 
 ## 1. Giới thiệu tổng quan
-**TalentLink** là nền tảng kết nối **Sinh viên**, **Đối tác tuyển dụng (Partner)** và **Quản trị viên (Admin)**. Hệ thống hỗ trợ sinh viên xây dựng hồ sơ năng lực (thông tin cá nhân, học vấn, kỹ năng, dự án, chứng chỉ), đối tác tìm kiếm/lọc ứng viên công khai, quản lý shortlist và gửi yêu cầu phỏng vấn, còn quản trị viên điều phối duyệt hồ sơ, quản lý tài khoản, danh mục kỹ năng, yêu cầu phỏng vấn và theo dõi thống kê hệ thống.
+**TalentLink** là nền tảng kết nối **Sinh viên (`STUDENT`)**, **Đối tác tuyển dụng (`PARTNER`)** và **Quản trị viên (`ADMIN`)** xây dựng trên **Spring Boot**, **Spring Security**, **Thymeleaf**, **Bootstrap 5.3.3** và **Flyway** (`V1`–`V16`), đi kèm **Partner REST API** xác thực qua header `X-API-Key` và tài liệu tương tác trên **Swagger UI**.
+
+Hệ thống hỗ trợ:
+* **Sinh viên (`/me/profile`, `/student/**`)**: Quản lý hồ sơ cá nhân, ảnh đại diện (JPG/PNG), học vấn, kỹ năng (`1..5` theo nhóm), dự án, chứng chỉ; theo dõi lượt xem hồ sơ công khai và phản hồi yêu cầu phỏng vấn.
+* **Đối tác tuyển dụng (`/partner/**` & `/api/candidates`)**: Tìm kiếm/lọc hồ sơ ứng viên công khai (`PUBLIC`), xem chi tiết ứng viên, quản lý **Shortlist** (`partner_shortlists`), gửi **Yêu cầu phỏng vấn** (`partner_requests`), hoặc truy vấn qua REST API có `X-API-Key`.
+* **Quản trị viên (`/admin/**`)**: Xét duyệt hồ sơ sinh viên, quản lý tài khoản và danh mục kỹ năng, điều phối/xử lý yêu cầu phỏng vấn từ đối tác và theo dõi dashboard thống kê.
 
 ---
 
 ## 2. Yêu cầu cài đặt
-Trước khi chạy dự án ở môi trường local, hãy chuẩn bị:
-* **JDK:** Java 17 trở lên (khuyến nghị Java 21 tương thích cấu hình Spring Boot hiện tại).
-* **Build tool:** Gradle Wrapper (`./gradlew` trên Linux/macOS hoặc `.\gradlew.bat` trên Windows).
-* **Cơ sở dữ liệu:** PostgreSQL hoặc MySQL (tùy cấu hình `spring.datasource.*` trong `src/main/resources/application.yml` hoặc `application.properties`).
-* **Trình duyệt:** Chrome / Edge / Firefox bản mới để kiểm tra giao diện trên cả màn hình rộng (`1366px`) và màn hình di động (`375px`).
+* **JDK**: Java 17 trở lên (khuyến nghị Java 21).
+* **Build tool**: Maven Wrapper (`./mvnw` / `.\mvnw.cmd`) hoặc Gradle Wrapper (`./gradlew` / `.\gradlew.bat`) tùy cấu hình build của dự án.
+* **Cơ sở dữ liệu**: Cơ sở dữ liệu quan hệ tương thích cấu hình `spring.datasource.*` và **Flyway** (`V1` đến `V16`).
+* **Trình duyệt & công cụ kiểm thử API**: Chrome / Edge / Firefox (kiểm tra viewport `1366px` và `375px`), Swagger UI (`/swagger-ui/index.html`) hoặc `curl` / Postman.
 
 ---
 
 ## 3. Cách chạy ứng dụng & kiểm thử
 
 ### 3.1. Cấu hình môi trường & cơ sở dữ liệu
-1. Khởi động dịch vụ cơ sở dữ liệu và tạo database cho TalentLink (nếu chưa có).
-2. Kiểm tra thông tin kết nối DB, cổng chạy (`server.port`, mặc định `8080`) và thư mục lưu tệp tải lên (avatar, chứng chỉ, logo công ty) trong file cấu hình của ứng dụng.
-3. Nạp dữ liệu mẫu/demo (xem mục **6. Dữ liệu demo đồng bộ**).
+1. Khởi động dịch vụ cơ sở dữ liệu và tạo database cho TalentLink.
+2. Kiểm tra cấu hình DB, cổng chạy (`8080`), profile `dev` và cấu hình Partner API Key trong `application-dev.properties` / `application-dev.yml`.
+3. Chạy ứng dụng để Flyway tự động áp dụng migration `V1`–`V16` và nạp dữ liệu mẫu/demo (xem mục **6. Dữ liệu demo đồng bộ**).
 
-### 3.2. Khởi chạy ứng dụng Spring Boot
-Trên Windows (PowerShell / CMD):
-```powershell
-.\gradlew.bat bootRun
-```
+### 3.2. Khởi chạy ứng dụng (môi trường `dev`)
+* **Maven**:
+  ```bash
+  ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+  ```
+* **Gradle (nếu dự án dùng Gradle)**:
+    * Windows: `.\gradlew.bat bootRun --args='--spring.profiles.active=dev'`
+    * Linux / macOS: `./gradlew bootRun --args='--spring.profiles.active=dev'`
 
-Trên Linux / macOS:
-```bash
-./gradlew bootRun
-```
-
-Sau khi ứng dụng khởi động thành công, truy cập tại:
-* Trang chủ: `http://localhost:8080/`
+Sau khi khởi động thành công:
+* Giao diện web: `http://localhost:8080/`
 * Trang đăng nhập: `http://localhost:8080/login`
+* Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 
-### 3.3. Chạy bộ kiểm thử tự động
-Trên Windows:
-```powershell
-.\gradlew.bat test
-```
+### 3.3. Chạy kiểm thử tự động & Partner REST API
+* **Chạy test tự động**:
+  ```bash
+  ./mvnw test
+  ```
+* **Kiểm thử `GET /api/candidates` bằng `curl` (ví dụ môi trường `dev`)**:
+  ```bash
+  # Hợp lệ (200 OK)
+  curl -i -H "X-API-Key: tlk-partner-dev-key-123" "http://localhost:8080/api/candidates?page=0&size=5"
 
-Trên Linux / macOS:
-```bash
-./gradlew test
-```
+  # Thiếu hoặc sai API key (401 Unauthorized)
+  curl -i "http://localhost:8080/api/candidates"
+  curl -i -H "X-API-Key: invalid-key" "http://localhost:8080/api/candidates"
+  ```
 
 ---
 
-## 4. Tài khoản mẫu từng vai trò
+## 4. Tài khoản mẫu từng vai trò & API Key `dev`
+> **Lưu ý:** Đối chiếu `role_id` / trạng thái tài khoản trong DB và đảm bảo key `dev` trong cấu hình trỏ tới tài khoản có `ROLE_PARTNER` khi test API `200 OK`.
 
-| Vai trò | Email đăng nhập | Mật khẩu mẫu | Ghi chú sử dụng trong demo |
+| Vai trò / Kênh | Thông tin đăng nhập / Key | Mật khẩu / Giá trị mẫu | Vai trò trong buổi demo |
 | :--- | :--- | :--- | :--- |
-| **Quản trị viên (Admin)** | `abby.admin@talentlink.local` | `Admin@123` | Duyệt hồ sơ chờ duyệt, quản lý tài khoản, danh mục kỹ năng, chuyển yêu cầu phỏng vấn, xem dashboard thống kê |
-| **Đối tác (Partner)** | `cody.partner@talentlink.localv` | `Partner@123` | Tìm kiếm/lọc ứng viên công khai, xem chi tiết hồ sơ, thao tác shortlist & ghi chú, gửi yêu cầu phỏng vấn |
-| **Sinh viên (Student)** | `fiona.student@talentlink.local` | `Student@123` | Cập nhật hồ sơ cá nhân, học vấn, kỹ năng, dự án, chứng chỉ; tiếp nhận và phản hồi yêu cầu phỏng vấn |
+| **Quản trị viên (`ADMIN`)** | `abby.admin@talentlink.local` | `Admin@123` | Duyệt hồ sơ chờ duyệt, quản lý tài khoản/kỹ năng, chuyển tiếp yêu cầu phỏng vấn, xem thống kê |
+| **Đối tác (`PARTNER`)** | `bobby.partner@talentlink.local` | `Partner@123` | Tìm kiếm/lọc ứng viên `PUBLIC`, xem chi tiết, quản lý shortlist, gửi yêu cầu phỏng vấn |
+| **Sinh viên (`STUDENT`)** | `ethan.student@talentlink.local` | `Student@123` | Cập nhật hồ sơ cá nhân, học vấn, kỹ năng, dự án, chứng chỉ; phản hồi yêu cầu phỏng vấn |
+| **Partner REST API (`dev`)** | Header `X-API-Key` | `tlk-partner-dev-key-123` | Gọi `GET /api/candidates` trên Swagger UI / `curl` (`200 OK` khi hợp lệ, `401` khi thiếu/sai key) |
 
 ---
 
@@ -80,43 +89,35 @@ Toàn bộ ảnh chụp màn hình thực tế từ `localhost` được lưu t�
 ---
 
 ## 6. Dữ liệu demo đồng bộ
-Bộ dữ liệu dưới đây được thiết kế đồng bộ giữa **Admin**, **Partner** và **Student** để chạy trơn tru kịch bản demo 15 phút (hãy đối chiếu tên cột/bảng thực tế trong entity của project trước khi thực thi):
+Dữ liệu dưới đây được sắp xếp theo từng luồng nghiệp vụ để thao tác liền mạch trong 15 phút mà không bị thiếu dữ liệu nền:
 
-### 6.1. Tài khoản người dùng (`users`)
-* **Admin (1 tài khoản):** `abby.admin@talentlink.local` — *Abby Vance* (`0901000001`, active).
-* **Đối tác (3 tài khoản):**
-  * `bobby.partner@talentlink.local` — *Bobby Mercer* (`0901000002`, active) — Công ty: *MerceTech Solutions*.
-  * `cody.partner@talentlink.local` — *Cody Sterling* (`0901000003`, active) — Công ty: *Sterling Digital*.
-  * `daisy.partner@talentlink.local` — *Daisy Brooks* (`0901000004`, active) — Công ty: *Brooks Labs*.
-* **Sinh viên (5 tài khoản trọng tâm cho demo, mở rộng tới 15 tài khoản):**
-  * `ethan.student@talentlink.local` — *Ethan Carter* (Hồ sơ `PUBLIC`, Backend Java / Spring Boot, TP. Hồ Chí Minh).
-  * `fiona.student@talentlink.local` — *Fiona Gallagher* (Hồ sơ `PUBLIC`, Frontend React / TypeScript, TP. Hồ Chí Minh).
-  * `george.student@talentlink.local` — *George Miller* (Hồ sơ `PENDING_REVIEW`, Fullstack Node.js / SQL, Hà Nội — dùng để Admin duyệt ngay trong buổi demo).
-  * `hannah.student@talentlink.local` — *Hannah Abbott* (Hồ sơ `PUBLIC`, Data / Python, Đà Nẵng).
-  * `isaac.student@talentlink.local` — *Isaac Bennett* (Hồ sơ `REJECTED` hoặc `PRIVATE`, QA / Automation).
-
-### 6.2. Danh mục kỹ năng & kỹ năng sinh viên
-* **Danh mục kỹ năng (`skills`):** `Java` (Backend), `Spring Boot` (Backend), `React` (Frontend), `PostgreSQL` (Database), `Docker` (DevOps).
-* **Gán kỹ năng mẫu:**
-  * *Ethan Carter:* `Java` (Mức 4/5), `Spring Boot` (Mức 4/5), `PostgreSQL` (Mức 3/5).
-  * *Fiona Gallagher:* `React` (Mức 4/5), `PostgreSQL` (Mức 3/5).
-  * *George Miller:* `Java` (Mức 3/5), `Docker` (Mức 3/5).
-
-### 6.3. Shortlist & Yêu cầu phỏng vấn (`partner_shortlists`, `interview_requests`)
-* **Shortlist của `bobby.partner@talentlink.local`:** Đã có *Fiona Gallagher* với ghi chú `"Phù hợp vị trí Frontend Junior"`.
-* **Yêu cầu phỏng vấn mẫu:**
-  * Yêu cầu #1: *Bobby Mercer* gửi lời mời vị trí `"Lập trình viên Backend Java"` cho *Ethan Carter* (trạng thái `FORWARDED`, chờ sinh viên phản hồi chốt lịch hoặc từ chối trong buổi demo).
-  * Yêu cầu #2: *Cody Sterling* gửi lời mời vị trí `"Frontend Developer"` cho *Fiona Gallagher* (trạng thái `PENDING`, chờ Admin chuyển tiếp).
+* **Tài khoản người dùng (`users`)**:
+    * **Admin**: `abby.admin@talentlink.local` (*Abby Vance*, active).
+    * **Đối tác**: `bobby.partner@talentlink.local` (*Bobby Mercer* — *MerceTech Solutions*, active), `cody.partner@talentlink.local` (*Cody Sterling* — *Sterling Digital*, active), `daisy.partner@talentlink.local` (*Daisy Brooks* — *Brooks Labs*, active).
+    * **Sinh viên**: `ethan.student@talentlink.local` (*Ethan Carter*, `PUBLIC`, Backend Java / Spring Boot, TP. Hồ Chí Minh), `fiona.student@talentlink.local` (*Fiona Gallagher*, `PUBLIC`, Frontend React / CSS3, TP. Hồ Chí Minh), `george.student@talentlink.local` (*George Miller*, `PENDING_REVIEW`, Fullstack / Java, Hà Nội — dùng để Admin duyệt trực tiếp), `hannah.student@talentlink.local` (*Hannah Abbott*, `PUBLIC`, Data / Python, Đà Nẵng), `isaac.student@talentlink.local` (*Isaac Bennett*, `PRIVATE` / `REJECTED`, QA).
+* **Kỹ năng (`1..5`)**:
+    * *Ethan Carter*: `Java` (4/5), `Spring Boot` (4/5), `PostgreSQL` (3/5).
+    * *Fiona Gallagher*: `React` (4/5), `CSS3` (3/5).
+    * *George Miller*: `Java` (3/5), `Docker` (3/5).
+* **Shortlist & Yêu cầu phỏng vấn (`partner_shortlists`, `partner_requests`)**:
+    * *Bobby Mercer* có sẵn *Fiona Gallagher* trong shortlist kèm ghi chú `"Phù hợp vị trí Frontend Junior"`.
+    * Yêu cầu #1: *Bobby Mercer* mời vị trí `"Lập trình viên Backend Java"` cho *Ethan Carter* (trạng thái `FORWARDED`, sẵn sàng để sinh viên phản hồi chấp nhận/chốt lịch hoặc từ chối).
+    * Yêu cầu #2: *Cody Sterling* mời vị trí `"Frontend Developer"` cho *Fiona Gallagher* (trạng thái `PENDING`, sẵn sàng để Admin chuyển tiếp).
 
 ---
 
 ## 7. Kịch bản Demo 15 phút cho buổi bảo vệ
 
-| Thời lượng | Bước | Vai trò & Màn hình | Nội dung trình bày & thao tác trực tiếp | Kỳ vọng kết quả |
+| Mốc thời gian | Bước & Thời lượng | Màn hình / Vai trò | Thao tác thực tế & Ý cần nói khi trình bày | Kết quả cần đạt |
 | :--- | :--- | :--- | :--- | :--- |
-| **00:00 – 02:00** (2 phút) | **1. Tổng quan & Phân quyền** | Trang chủ (`/`) & Đăng nhập (`/login`) | Giới thiệu bài toán kết nối 3 vai trò (`ADMIN`, `PARTNER`, `STUDENT`), giao diện tiếng Việt có dấu, responsive `375px` & `1366px`, và cơ chế phân quyền/bảo vệ route (`403` khi sai vai trò). | Người nghe nắm rõ kiến trúc luồng nghiệp vụ và giao diện tổng thể. |
-| **02:00 – 05:30** (3.5 phút) | **2. Luồng Sinh viên** | **Student** (`ethan.student@talentlink.local`) → `/me/profile`, `/student/skills`, `/student/my-projects`, `/student/my-certificates` | Đăng nhập tài khoản sinh viên, kiểm tra thông tin cá nhân, avatar + fallback chữ cái đầu, kỹ năng theo nhóm, dự án và chứng chỉ; cập nhật thử một thông tin và lưu. | Dữ liệu hồ sơ cập nhật thành công, hiển thị thông báo tiếng Việt rõ ràng. |
-| **05:30 – 09:30** (4 phút) | **3. Luồng Đối tác: Tìm kiếm, Shortlist & Mời phỏng vấn** | **Partner** (`bobby.partner@talentlink.local`) → `/partner/candidates`, `/partner/shortlist`, `/partner/requests` | Lọc ứng viên theo từ khóa/địa điểm/kỹ năng & mức tối thiểu; vào xem chi tiết *Ethan Carter*; thêm *Ethan* vào shortlist (minh họa xử lý trùng lặp/ghi chú nếu có); mở modal gửi yêu cầu phỏng vấn mới và kiểm tra danh sách yêu cầu đã gửi. | Bộ lọc trả về đúng ứng viên công khai, shortlist lưu ghi chú và yêu cầu phỏng vấn tạo thành công ở trạng thái chờ xử lý. |
-| **09:30 – 12:30** (3 phút) | **4. Luồng Quản trị: Duyệt hồ sơ, Chuyển yêu cầu & Thống kê** | **Admin** (`abby.admin@talentlink.local`) → `/admin/reviews`, `/admin/partner-requests`, `/admin/users`, `/admin` | Vào hàng chờ duyệt xem hồ sơ *George Miller* (`PENDING_REVIEW`) và thực hiện **Duyệt** (hoặc minh họa case **Từ chối** có nhập lý do); vào quản lý yêu cầu phỏng vấn thực hiện **Chuyển cho sinh viên**; mở dashboard thống kê xem biểu đồ cập nhật. | Hồ sơ chuyển sang `PUBLIC`, yêu cầu chuyển trạng thái sang `FORWARDED`, biểu đồ dashboard phản ánh dữ liệu. |
-| **12:30 – 14:00** (1.5 phút) | **5. Sinh viên phản hồi lịch phỏng vấn & Thông báo** | **Student** (`ethan.student@talentlink.local`) → `/notifications`, `/student/my-requests` | Quay lại tài khoản sinh viên, xem thông báo mới, vào **Yêu cầu phỏng vấn** thực hiện **Chấp nhận và chốt lịch** (hoặc test thao tác **Từ chối** kèm lý do bắt buộc). | Trạng thái yêu cầu cập nhật đúng nghiệp vụ và thông báo được ghi nhận. |
-| **14:00 – 15:00** (1 phút) | **6. Tổng kết & Kiểm thử** | Tổng hợp kết quả | Nhắc lại các điểm đã hoàn thiện: UI/UX responsive `375px` & `1366px`, đồng bộ tiếng Việt có dấu, fix avatar fallback, bộ unit test & MockMvc test pass, và hướng phát triển tiếp theo. | Kết thúc gọn ghẽ, đúng mốc 15 phút, sẵn sàng phần hỏi – đáp (Q&A). |
+| **00:00 – 02:00** | **1. Tổng quan & Bảo mật** (2 phút) | `/` → `/login` & kiểm tra quyền truy cập | Giới thiệu bài toán kết nối **Sinh viên – Đối tác – Quản trị**, layout thống nhất Thymeleaf + Bootstrap 5.3.3, responsive `375px` & `1366px`, trang lỗi `403/404/500` không trùng footer và cơ chế phân quyền theo vai trò. | Nắm rõ kiến trúc 3 vai trò, UI đồng nhất và luồng bảo mật. |
+| **02:00 – 05:30** | **2. Luồng Sinh viên** (3.5 phút) | **Student** (`ethan.student@talentlink.local`) → `/me/profile`, `/student/skills`, `/student/my-projects`, `/student/my-certificates` | Đăng nhập tài khoản sinh viên; trình bày hồ sơ cá nhân, avatar + fallback chữ cái đầu, học vấn, kỹ năng (`1..5`), dự án, chứng chỉ và footer trọn vẹn; cập nhật thử một trường thông tin và lưu. | Dữ liệu cập nhật thành công, render trọn vẹn không lỗi chunked/SpEL. |
+| **05:30 – 09:00** | **3. Luồng Đối tác: Tìm kiếm, Shortlist & Mời phỏng vấn** (3.5 phút) | **Partner** (`bobby.partner@talentlink.local`) → `/partner/candidates`, `/partner/shortlist`, `/partner/requests` | Lọc ứng viên công khai theo từ khóa/địa điểm/kỹ năng & mức tối thiểu; mở chi tiết *Ethan Carter*; thêm *Ethan* vào shortlist & cập nhật ghi chú; gửi yêu cầu phỏng vấn mới và kiểm tra danh sách yêu cầu. | Lọc đúng ứng viên `PUBLIC`, shortlist lưu ghi chú, yêu cầu phỏng vấn tạo thành công. |
+| **09:00 – 11:30** | **4. Luồng Quản trị: Duyệt hồ sơ & Điều phối yêu cầu** (2.5 phút) | **Admin** (`abby.admin@talentlink.local`) → `/admin/reviews`, `/admin/partner-requests`, `/admin` | Vào hàng chờ duyệt phê duyệt hồ sơ *George Miller* (`PENDING_REVIEW`) -> `PUBLIC`; vào quản lý yêu cầu phỏng vấn chuyển tiếp yêu cầu sang trạng thái `FORWARDED`; lướt qua dashboard thống kê. | Hồ sơ chuyển `PUBLIC`, yêu cầu chuyển `FORWARDED`, thống kê cập nhật. |
+| **11:30 – 13:00** | **5. Sinh viên phản hồi lời mời phỏng vấn** (1.5 phút) | **Student** (`ethan.student@talentlink.local`) → `/student/my-requests` | Quay lại tài khoản sinh viên, mở danh sách yêu cầu phỏng vấn đã được chuyển tiếp và thực hiện **Chấp nhận / chốt lịch** (hoặc minh họa **Từ chối** kèm lý do). | Trạng thái yêu cầu phỏng vấn cập nhật đúng luồng nghiệp vụ. |
+| **13:00 – 14:30** | **6. Kiểm thử Partner REST API trên Swagger UI** (1.5 phút) | `/swagger-ui/index.html` (`GET /api/candidates`) | Minh họa gọi `GET /api/candidates` **không có** `X-API-Key` -> trả `401 Unauthorized`; sau đó nhập `X-API-Key` hợp lệ (`tlk-partner-dev-key-123` ở `dev`) -> trả `200 OK` kèm JSON phân trang. | Chứng minh rõ cả luồng từ chối `401` và luồng truy vấn thành công `200 OK`. |
+| **14:30 – 15:00** | **7. Tổng kết & Sẵn sàng Q&A** (0.5 phút) | Tổng hợp | Chốt lại các hạng mục đã hoàn thiện (UI/UX đồng bộ, fix lỗi render & lỗi 401 API, `README.md` + bộ ảnh minh họa, test pass) và mở phần hỏi đáp với hội đồng. | Kết thúc đúng mốc 15 phút, sẵn sàng trả lời câu hỏi bảo vệ. |
+
+### Mẹo nhỏ để buổi demo 15 phút chạy mượt
+* **Mở sẵn 2 tab/cửa sổ trình duyệt** (hoặc dùng chế độ ẩn danh cho một vai trò) để chuyển đổi giữa **Student**, **Partner**, **Admin** và **Swagger UI** nhanh, tránh mất thời gian đăng nhập – đăng xuất nhiều lần.
+* **Chốt dữ liệu test trước giờ demo 10 phút** bằng cách chạy lại đúng kịch bản trên một lượt để đảm bảo trạng thái của *Ethan Carter*, *Fiona Gallagher* và *George Miller* nằm ở đúng điểm xuất phát.
