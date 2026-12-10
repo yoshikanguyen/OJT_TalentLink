@@ -12,8 +12,10 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.WebAttributes;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.talentlink.talentlink.security.CustomUserDetailsService;
+import org.talentlink.talentlink.security.PartnerApiKeyAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
@@ -59,18 +61,31 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             CustomUserDetailsService customUserDetailsService,
-            AuthenticationSuccessHandler roleBasedAuthenticationSuccessHandler
+            AuthenticationSuccessHandler roleBasedAuthenticationSuccessHandler,
+            PartnerApiKeyAuthenticationFilter partnerApiKeyAuthenticationFilter
     ) throws Exception {
         http
                 .userDetailsService(customUserDetailsService)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/login", "/register/**").permitAll()
+                        .requestMatchers(
+                                "/",
+                                "/login",
+                                "/register",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+                        .requestMatchers("/api/**").hasRole("PARTNER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/partner/**").hasRole("PARTNER")
                         .requestMatchers("/student/**").hasRole("STUDENT")
                         .requestMatchers("/me/**").authenticated()
                         .anyRequest().authenticated()
                 )
+                .addFilterBefore(partnerApiKeyAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
