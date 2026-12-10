@@ -50,40 +50,32 @@ Trên Linux / macOS:
 ---
 
 ## 4. Tài khoản mẫu từng vai trò
-> **Lưu ý đối chiếu `role_id`:** Hãy kiểm tra bảng `roles` hoặc `RoleMappingHelper` trong dự án trước khi nạp SQL để đảm bảo mã vai trò (`ADMIN`, `PARTNER`, `STUDENT`) khớp với bảng phân quyền của bạn. Dưới đây là bộ tài khoản mẫu chuẩn cho 3 vai trò:
 
 | Vai trò | Email đăng nhập | Mật khẩu mẫu | Ghi chú sử dụng trong demo |
 | :--- | :--- | :--- | :--- |
 | **Quản trị viên (Admin)** | `abby.admin@talentlink.local` | `Admin@123` | Duyệt hồ sơ chờ duyệt, quản lý tài khoản, danh mục kỹ năng, chuyển yêu cầu phỏng vấn, xem dashboard thống kê |
-| **Đối tác (Partner)** | `bobby.partner@talentlink.local` | `Partner@123` | Tìm kiếm/lọc ứng viên công khai, xem chi tiết hồ sơ, thao tác shortlist & ghi chú, gửi yêu cầu phỏng vấn |
-| **Sinh viên (Student)** | `ethan.student@talentlink.local` | `Student@123` | Cập nhật hồ sơ cá nhân, học vấn, kỹ năng, dự án, chứng chỉ; tiếp nhận và phản hồi yêu cầu phỏng vấn |
+| **Đối tác (Partner)** | `cody.partner@talentlink.localv` | `Partner@123` | Tìm kiếm/lọc ứng viên công khai, xem chi tiết hồ sơ, thao tác shortlist & ghi chú, gửi yêu cầu phỏng vấn |
+| **Sinh viên (Student)** | `fiona.student@talentlink.local` | `Student@123` | Cập nhật hồ sơ cá nhân, học vấn, kỹ năng, dự án, chứng chỉ; tiếp nhận và phản hồi yêu cầu phỏng vấn |
 
 ---
 
 ## 5. Ảnh chụp các màn hình chính (`localhost`)
-Nên chụp ảnh giao diện thực tế trên `localhost` sau khi đã nạp dữ liệu demo và đặt vào thư mục `docs/screenshots/`:
+Toàn bộ ảnh chụp màn hình thực tế từ `localhost` được lưu tại `docs/screenshots/` và đồng bộ với `README.md`:
 
-1. **Màn hình đăng nhập (`/login`)**
-   * File đề xuất: `docs/screenshots/01-login.png`
-   * Nội dung minh họa: Form đăng nhập tiếng Việt có dấu, nút ẩn/hiện mật khẩu, liên kết quên mật khẩu và đăng ký sinh viên.
-2. **Bảng điều khiển quản trị (`/admin`)**
-   * File đề xuất: `docs/screenshots/02-admin-dashboard.png`
-   * Nội dung minh họa: Các biểu đồ thống kê hồ sơ theo trạng thái, top 10 kỹ năng, yêu cầu phỏng vấn và đăng ký 30 ngày.
-3. **Hàng chờ duyệt hồ sơ & Quản trị tài khoản (`/admin/reviews`, `/admin/users`)**
-   * File đề xuất: `docs/screenshots/03-admin-reviews-users.png`
-   * Nội dung minh họa: Danh sách hồ sơ chờ duyệt, thao tác duyệt/từ chối kèm lý do, quản lý trạng thái tài khoản.
-4. **Tìm kiếm ứng viên & Chi tiết hồ sơ (`/partner/candidates`, `/partner/students/{id}`)**
-   * File đề xuất: `docs/screenshots/04-partner-candidates.png`
-   * Nội dung minh họa: Bộ lọc từ khóa, địa điểm, kỹ năng & mức tối thiểu, điểm hoàn thiện hồ sơ, avatar kèm fallback chữ cái đầu.
-5. **Shortlist & Gửi yêu cầu phỏng vấn (`/partner/shortlist`, `/partner/requests`)**
-   * File đề xuất: `docs/screenshots/05-partner-shortlist-requests.png`
-   * Nội dung minh họa: Danh sách shortlist, cập nhật ghi chú, modal tạo yêu cầu phỏng vấn và theo dõi trạng thái yêu cầu.
-6. **Hồ sơ sinh viên & Phản hồi yêu cầu phỏng vấn (`/me/profile`, `/student/my-requests`)**
-   * File đề xuất: `docs/screenshots/06-student-profile-requests.png`
-   * Nội dung minh họa: Thông tin cá nhân, học vấn, kỹ năng, dự án, chứng chỉ và màn hình sinh viên chấp nhận/chốt lịch hoặc từ chối lời mời phỏng vấn.
-7. **Kiểm tra Responsive trên màn hình `375px` và `1366px`**
-   * File đề xuất: `docs/screenshots/07-responsive-375-1366.png`
-   * Nội dung minh họa: So sánh bố cục không vỡ khung, không tràn ngang ở `375px` và cân đối ở `1366px`.
+1. **`docs/screenshots/01-login.png` — Đăng nhập hệ thống (`/login`)**
+    * Minh họa giao diện đăng nhập tiếng Việt có dấu, nút **Hiện/Ẩn** mật khẩu, tùy chọn **Ghi nhớ đăng nhập** và các liên kết **Quên mật khẩu?** / **Đăng ký ngay**[cite: 8].
+2. **`docs/screenshots/02-admin-dashboard-users.png` — Quản trị hệ thống và thống kê (`/admin`)**
+    * Minh họa dashboard thống kê tổng quan của Admin (`abby.admin@talentlink.local`) gồm 4 biểu đồ: *Hồ sơ theo trạng thái (`PRIVATE` / `PUBLIC`)*, *Top 10 kỹ năng phổ biến*, *Yêu cầu phỏng vấn theo trạng thái* và *Đăng ký mới 30 ngày gần nhất*[cite: 9].
+3. **`docs/screenshots/03-student-profile-01.png` — Quản lý hồ sơ sinh viên — Phần thông tin cá nhân (`/me/profile`)**
+    * Minh họa thanh điều hướng sinh viên (`fiona.student@talentlink.local`), bộ đếm *Lượt đối tác xem hồ sơ công khai*, form cập nhật họ tên, số điện thoại, ngày sinh, vị trí/nơi làm việc mong muốn và giới thiệu bản thân[cite: 12].
+4. **`docs/screenshots/03-student-profile-02.png` — Quản lý hồ sơ sinh viên — Ảnh đại diện, Học vấn & Kỹ năng (`/me/profile`)**
+    * Minh họa khu vực tải ảnh đại diện (JPG/PNG, tối đa 2MB) kèm avatar fallback chữ cái đầu (`F`), khối **Học vấn** và danh sách **Kỹ năng** phân nhóm (`FRONTEND`) theo thang mức `1..5` (`Bootstrap 3/5`, `CSS3 5/5`, `HTML5 5/5`, `JavaScript 3/5`)[cite: 13].
+5. **`docs/screenshots/04-candidates-filter.png` — Danh sách hồ sơ sinh viên công khai (`/partner/candidates`)**
+    * Minh họa luồng Đối tác (`cody.partner@talentlink.local`) lọc ứng viên theo kỹ năng (`CSS3`, mức tối thiểu `1`), hiển thị thẻ ứng viên *Fiona Gallagher* kèm mức độ hoàn thiện hồ sơ (`45%`) và phân trang[cite: 11].
+6. **`docs/screenshots/05-swagger-candidates-200.png` — Swagger UI gọi `GET /api/candidates` thành công (`200 OK`)**
+    * Minh họa kiểm thử REST API với header `X-API-Key: tlk-partner-dev-key-123` (`keyword=fiona&sort=newest&page=0&size=5`), trả về mã `200` cùng dữ liệu JSON phân trang của ứng viên *Fiona Gallagher*[cite: 10].
+7. **`docs/screenshots/06-swagger-unauthorized-401.png` — Kiểm thử sai API key trên Swagger UI (`401 Unauthorized`)**
+    * Minh họa cơ chế bảo mật từ chối request khi `X-API-Key` không hợp lệ (`asad`), trả về mã `401` kèm thông báo JSON `{"error": "Unauthorized", "message": "API key không hợp lệ."}`[cite: 7].
 
 ---
 

@@ -26,10 +26,10 @@
         }
     </style>
 </head>
-<body class="bg-light text-dark">
-<div class="container page-container py-3 py-md-4">
-    <div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
+<body class="d-flex flex-column min-vh-100 bg-light text-dark">
+<div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
 
+<div class="container page-container flex-grow-1 pb-3 pb-md-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
             <h1 class="h2 fw-bold mb-1">Kỹ năng của tôi</h1>
@@ -162,7 +162,7 @@
         </div>
     </div>
 </div>
-
+<div th:replace="~{fragments/footer :: footer}"></div>
 <script th:inline="javascript">
     const levelDescriptions = /*[[${levelDescriptions}]]*/ {
         1: "Cơ bản — Nắm khái niệm nền tảng, thực hiện được tác vụ đơn giản có hướng dẫn.",
@@ -217,6 +217,5 @@
     filterSkills();
     updateLevelDescription();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

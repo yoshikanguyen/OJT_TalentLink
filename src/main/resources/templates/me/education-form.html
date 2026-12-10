@@ -4,115 +4,64 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title th:text="${isEdit} ? 'Sửa thông tin học vấn - TalentLink' : 'Thêm thông tin học vấn - TalentLink'">Học vấn</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      background: #f4f6fb;
-      color: #111827;
-    }
-    .page-wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 24px 18px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    }
-    h1 { margin: 0 0 6px 0; font-size: 1.4rem; font-weight: 700; }
-    .subtitle { margin: 0 0 18px 0; font-size: 0.9rem; color: #4b5563; }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
-    input {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      background: #f9fafb;
-    }
-    input:focus {
-      outline: none;
-      border-color: #1565c0;
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.15);
-    }
+    html, body { overflow-x: hidden; }
+    .page-wrap { max-width: 720px; width: 100%; }
     .error { color: #b91c1c; font-size: 0.85rem; margin-top: 4px; }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .btn-primary { background: #1565c0; color: #ffffff; }
-    .btn-primary:hover { background: #0d47a1; }
-    .btn-outline { background: #ffffff; color: #374151; border-color: #d1d5db; }
-    .btn-outline:hover { background: #f3f4f6; }
-    @media (max-width: 480px) {
-      .btn { width: 100%; }
-    }
   </style>
 </head>
-<body>
-<div class="page-wrap">
-  <div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
+<body class="d-flex flex-column min-vh-100 bg-light text-dark">
+<div th:replace="~{fragments/student-nav :: studentNav('profile')}"></div>
 
-  <main class="card">
-    <h1 th:text="${isEdit} ? 'Sửa thông tin học vấn' : 'Thêm thông tin học vấn'">Học vấn</h1>
-    <p class="subtitle">Tài khoản: <strong th:text="${userEmail}"></strong></p>
+<div class="container page-wrap flex-grow-1 pb-3 pb-md-4">
+  <main class="bg-white border rounded-4 p-3 p-md-4 shadow-sm">
+    <h1 class="h4 fw-bold mb-1" th:text="${isEdit} ? 'Sửa thông tin học vấn' : 'Thêm thông tin học vấn'">Học vấn</h1>
+    <p class="text-muted small mb-4">Tài khoản: <strong th:text="${userEmail}"></strong></p>
 
     <form th:action="@{${formAction}}" th:object="${educationForm}" method="post">
-      <div class="form-group">
-        <label for="schoolName">Trường *</label>
-        <input id="schoolName" type="text" th:field="*{schoolName}" maxlength="150" placeholder="Ví dụ: Đại học Khoa học Xã hội và Nhân văn" required>
+      <div class="mb-3">
+        <label for="schoolName" class="form-label fw-semibold">Trường *</label>
+        <input id="schoolName" type="text" th:field="*{schoolName}" class="form-control" maxlength="150"
+               placeholder="Ví dụ: Đại học Khoa học Xã hội và Nhân văn" required>
         <div class="error" th:if="${#fields.hasErrors('schoolName')}" th:errors="*{schoolName}"></div>
       </div>
 
-      <div class="form-group">
-        <label for="major">Chuyên ngành *</label>
-        <input id="major" type="text" th:field="*{major}" maxlength="150" placeholder="Ví dụ: Công nghệ thông tin" required>
+      <div class="mb-3">
+        <label for="major" class="form-label fw-semibold">Chuyên ngành *</label>
+        <input id="major" type="text" th:field="*{major}" class="form-control" maxlength="150"
+               placeholder="Ví dụ: Công nghệ thông tin" required>
         <div class="error" th:if="${#fields.hasErrors('major')}" th:errors="*{major}"></div>
       </div>
 
-      <div class="form-group">
-        <label for="startDate">Từ ngày *</label>
-        <input id="startDate" type="date" th:field="*{startDate}" required>
+      <div class="mb-3">
+        <label for="startDate" class="form-label fw-semibold">Từ ngày *</label>
+        <input id="startDate" type="date" th:field="*{startDate}" class="form-control" required>
         <div class="error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div>
       </div>
 
-      <div class="form-group">
-        <label for="endDate">Đến ngày (để trống nếu đang học)</label>
-        <input id="endDate" type="date" th:field="*{endDate}">
+      <div class="mb-3">
+        <label for="endDate" class="form-label fw-semibold">Đến ngày (để trống nếu đang học)</label>
+        <input id="endDate" type="date" th:field="*{endDate}" class="form-control">
         <div class="error" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></div>
       </div>
 
-      <div class="form-group">
-        <label for="gpa">Điểm trung bình GPA (tùy chọn, thang 0 – 4)</label>
-        <input id="gpa" type="number" step="0.01" min="0" max="4" th:field="*{gpa}" placeholder="Ví dụ: 3.45">
+      <div class="mb-3">
+        <label for="gpa" class="form-label fw-semibold">Điểm trung bình GPA (tùy chọn, thang 0 – 4)</label>
+        <input id="gpa" type="number" step="0.01" min="0" max="4" th:field="*{gpa}" class="form-control"
+               placeholder="Ví dụ: 3.45">
         <div class="error" th:if="${#fields.hasErrors('gpa')}" th:errors="*{gpa}"></div>
       </div>
 
-      <div class="actions">
+      <div class="d-flex flex-wrap gap-2 mt-4">
         <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Lưu thay đổi' : 'Thêm học vấn'">Lưu thông tin</button>
-        <a class="btn btn-outline" th:href="@{/me/profile}">Quay lại hồ sơ</a>
+        <a class="btn btn-outline-secondary" th:href="@{/me/profile}">Quay lại hồ sơ</a>
       </div>
     </form>
   </main>
 </div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
